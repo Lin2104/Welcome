@@ -69,7 +69,7 @@ export default function Home() {
           <div className="bg-slate-800 rounded-xl p-4">
             <p className="text-slate-400 text-sm">Food Credit</p>
             <p className="text-3xl font-bold text-gold">
-              ${ticket?.food_credit?.toFixed(2) || '0.00'}
+              {Number(ticket?.food_credit || 0).toLocaleString()} MMK
             </p>
           </div>
           <div className="bg-slate-800 rounded-xl p-4">
