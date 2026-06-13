@@ -1,0 +1,154 @@
+# Fresher Welcome King & Queen Selection System
+
+A full-stack web application for managing a university fresher welcome event with king/queen voting, ticket management, and vendor payment processing.
+
+## Tech Stack
+- **Frontend**: Next.js 15 (App Router), React 19, Tailwind CSS
+- **Backend**: Next.js API Routes
+- **Database**: MongoDB (Mongoose ODM)
+- **File Storage**: Cloudinary
+- **QR Code Generation/Scanning**: qrcode, html5-qrcode, sharp
+- **PDF Generation**: jsPDF
+- **Image Capture**: html2canvas
+
+## Project Structure
+```
+fresherWelcome/
+├── app/
+│   ├── api/
+│   │   ├── candidates/       # Candidate CRUD API
+│   │   ├── tickets/          # Ticket CRUD API (supports 8-character partial IDs)
+│   │   ├── votes/            # Vote submission API
+│   │   ├── transactions/     # Vendor payment transactions
+│   │   ├── auth/
+│   │   │   └── login/        # Admin/vendor auth API
+│   │   ├── users/            # User (Admin/Vendor) CRUD API
+│   │   ├── tickets/[id]/image/[type] # Ticket image generation API
+│   │   ├── settings/         # System settings
+│   │   └── init/             # Database initialization
+│   ├── login/                # Student QR/login page
+│   ├── contestants/          # Contestant gallery & voting
+│   ├── wallet/               # Student wallet page
+│   ├── admin/                # Admin dashboard
+│   │   ├── tickets/          # Ticket management
+│   │   ├── candidates/       # Candidate management
+│   │   ├── vendors/          # Vendor management (NEW)
+│   │   └── analytics/        # Live analytics
+│   ├── vendor/               # Vendor payment portal
+│   ├── auth/
+│   │   ├── admin-login/      # Admin-only login page (NEW)
+│   │   └── vendor-login/     # Vendor-only login page (NEW)
+│   └── page.tsx              # Student home page
+├── components/
+│   ├── BottomNavigation.tsx  # Student navigation
+│   ├── CandidateCard.tsx     # Contestant UI card
+│   └── TicketDesign.tsx      # Beautiful ticket preview (front/back)
+├── models/
+│   ├── Ticket.ts             # Ticket model (has food_credit, voted_king, voted_queen, is_scanned, disabled)
+│   ├── Candidate.ts          # Candidate model
+│   ├── Vote.ts               # Vote model
+│   ├── User.ts               # Admin/vendor user model (NEW: received_credit field)
+│   ├── Transaction.ts        # Transaction model
+│   └── Setting.ts            # System settings model
+├── lib/
+│   ├── db.ts                 # MongoDB connection
+│   ├── cloudinary.ts         # Cloudinary config
+│   └── ticket-images.ts      # Ticket image generation (NEW)
+├── public/
+│   ├── front.png             # Custom front ticket template
+│   └── back.png              # Custom back ticket template
+```
+
+## Features Implemented
+
+### 1. Student Features
+- **Login**: Scan ticket QR or enter ticket ID (supports full _id or 8-character partial ID)
+- **Vote**: Vote for King and Queen candidates (one vote each per ticket; prevents duplicate votes)
+- **Wallet**: View remaining food credit
+- **Ticket Activation**: Tickets are marked active (disabled=false) upon first login
+
+### 2. Admin Features
+- **Separate Admin Login**: `/auth/admin-login` for admin-only access
+- **Dashboard**: Live voting analytics
+- **Ticket Management**:
+  - Generate tickets in bulk with configurable food credit
+  - View ticket details (QR, credit, status, votes)
+  - Edit ticket details (food credit, scanned status, disabled status)
+  - Disable/Enable tickets
+  - Delete tickets
+  - Download individual tickets as images (front/back)
+  - Download all tickets as PDF
+- **Candidate Management**:
+  - Add candidates with photos
+  - Edit candidate details
+  - Delete candidates
+- **Vendor Management** (NEW):
+  - Create vendor accounts (with vendor_name, email, password)
+  - Edit vendor details
+  - Delete vendor accounts
+  - View vendor's received_credit
+- **Analytics**: Real-time vote tracking
+
+### 3. Vendor Features
+- **Separate Vendor Login**: `/auth/vendor-login` for vendor-only access
+- **QR Scanner**: Scan student tickets to process payments
+- **Payment Processing**: Deduct food credit from ticket; supports multiple partial payments
+- **Transaction History**: View recent transactions (shows +$ for received payments)
+- **Received Credit Display**: Shows total credit received by vendor (NEW)
+
+### 4. Ticket Design
+- Beautiful front design with purple/indigo gradient and gold accents
+- Back design with event details
+- Auto-generated QR code with ticket ID
+- QR code placed exactly in green region of front template
+- Downloadable as high-resolution PNG (front and back)
+- Generated using sharp for high quality
+
+## Default Credentials
+Demo users are auto-created when you first try to log in (or after visiting `/api/init`):
+- **Admin**: `admin@university.edu` / `admin123`
+- **Vendor**: `vendor@restaurant.com` / `admin123`
+- **Owner Admin**: `linhtet.1102003.kolay@gmail.com` / `Ll086395@` (only created if you visit `/api/init`)
+
+## Setup Instructions
+1. Install dependencies: `npm install`
+2. Create `.env.local` with:
+   ```
+   MONGODB_URI=mongodb+srv://<user>:<pass>@<cluster>/...
+   CLOUDINARY_CLOUD_NAME=...
+   CLOUDINARY_API_KEY=...
+   CLOUDINARY_API_SECRET=...
+   ```
+3. Start dev server: `npm run dev`
+4. Log in as admin at `/auth/admin-login` (demo admin is auto-created on first login)
+5. Log in as vendor at `/auth/vendor-login` (demo vendor is auto-created on first login)
+6. (Optional) Full database initialization: Visit `/api/init` in your browser to also add sample candidates and ticket
+
+## Completed Tasks
+✅ Initial project setup with Next.js + Tailwind CSS
+✅ Supabase → MongoDB migration complete
+✅ Cloudinary integration for photo uploads
+✅ Ticket generation with QR codes
+✅ Voting system (one vote per category per ticket)
+✅ Vendor payment processing
+✅ Admin dashboard with analytics
+✅ Beautiful ticket design with front/back views
+✅ Full ticket CRUD operations
+✅ Download tickets as PNG (using custom front.png and back.png templates) and PDF
+✅ Disable/enable tickets
+✅ Remove live leaderboard from client view
+✅ Add disabled field to Ticket model
+✅ Update all UI to use _id instead of id
+✅ Initialize database with correct admin credentials
+✅ Auto-generate ticket images with QR codes on custom templates
+✅ Fixed QR code placement in green region of front ticket template with sharp
+✅ New tickets created with disabled=true (inactive by default)
+✅ Ticket activation on login (disabled=false)
+✅ Vendor management page in admin dashboard
+✅ Users API for vendor/account management
+✅ Added received_credit field to User model
+✅ Separate admin and vendor login routes
+✅ Fixed credit resetting to $50 when it should be $0
+✅ All APIs now handle 8-character partial ticket IDs
+✅ All APIs gracefully handle invalid/undefined IDs
+✅ Transaction history now shows +$ for vendor received payments

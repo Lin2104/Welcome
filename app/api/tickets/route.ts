@@ -1,0 +1,208 @@
+import { NextRequest, NextResponse } from 'next/server'
+import dbConnect from '@/lib/db'
+import mongoose from 'mongoose'
+import Ticket from '@/models/Ticket'
+import { generateTicketImage } from '@/lib/ticket-images'
+
+// Disable caching for this route
+export const revalidate = 0
+export const dynamic = 'force-dynamic'
+
+export async function GET(request: NextRequest) {
+  try {
+    await dbConnect()
+    const { searchParams } = new URL(request.url)
+    const id = searchParams.get('id')
+    console.log('TICKETS API: id:', id, typeof id, id?.length)
+
+    if (id && id.trim() !== '' && id !== 'undefined') {
+      console.log('TICKETS API: Fetching single ticket')
+      let ticket = null
+      
+      // Only try findById if it's a valid ObjectId (24 hex characters)
+      if (mongoose.Types.ObjectId.isValid(id)) {
+        ticket = await Ticket.findById(id)
+      }
+      
+      // If not found or not a valid ObjectId, try partial match for 8-character IDs
+      if (!ticket && id.length === 8) {
+        const allTickets = await Ticket.find().sort({ createdAt: -1 })
+        ticket = allTickets.find(t => String(t._id).endsWith(id))
+      }
+      
+      if (!ticket) {
+        return NextResponse.json({ error: 'Ticket not found' }, { status: 404 })
+      }
+      
+      // Ensure default values, correct types, and stringify _id
+      const ticketObj = {
+        ...ticket.toObject(),
+        _id: String(ticket._id),
+        food_credit: Number(ticket.food_credit ?? 5000),
+        voted_king: Boolean(ticket.voted_king ?? false),
+        voted_queen: Boolean(ticket.voted_queen ?? false),
+        is_scanned: Boolean(ticket.is_scanned ?? false),
+        disabled: Boolean(ticket.disabled ?? false)
+      }
+      return NextResponse.json(ticketObj, { status: 200 })
+    }
+
+    console.log('TICKETS API: Fetching all tickets from DB')
+    const tickets = await Ticket.find().sort({ createdAt: -1 })
+    console.log('Tickets found in DB (count):', tickets.length)
+    console.log('Ticket IDs from DB:', tickets.map(t => String(t._id)))
+    
+    // Ensure correct types and stringify _id for all tickets
+    const processedTickets = tickets.map(ticket => ({
+      ...ticket.toObject(),
+      _id: String(ticket._id),
+      food_credit: Number(ticket.food_credit ?? 5000),
+      voted_king: Boolean(ticket.voted_king ?? false),
+      voted_queen: Boolean(ticket.voted_queen ?? false),
+      is_scanned: Boolean(ticket.is_scanned ?? false),
+      disabled: Boolean(ticket.disabled ?? false)
+    }))
+    console.log('Processed tickets to return:', processedTickets.map(t => t._id))
+    return NextResponse.json(processedTickets, { status: 200 })
+  } catch (error) {
+    console.error('TICKETS API: ERROR:', error)
+    return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 })
+  }
+}
+
+export async function POST(request: NextRequest) {
+  try {
+    await dbConnect()
+    const body = await request.json()
+    const { count, credit } = body
+
+    // Create tickets one by one with unique IDs
+    const newTickets = []
+    for (let i = 0; i < (count || 10); i++) {
+      const ticket = new Ticket({
+        food_credit: Number(credit || 5000),
+        voted_king: false,
+        voted_queen: false,
+        is_scanned: false,
+        disabled: true
+      })
+      const savedTicket = await ticket.save()
+      newTickets.push(savedTicket)
+    }
+
+    console.log('Created tickets with IDs:', newTickets.map(t => String(t._id)))
+
+    // Generate and save front ticket images (only in development)
+    if (process.env.NODE_ENV === 'development') {
+      console.log('Generating and saving ticket images...')
+      for (const ticket of newTickets) {
+        await generateTicketImage(String(ticket._id), 'front', true)
+      }
+      console.log('Ticket images saved!')
+    }
+
+    // Process tickets to ensure correct types and stringify _id
+    const processedTickets = newTickets.map(ticket => ({
+      ...ticket.toObject(),
+      _id: String(ticket._id),
+      food_credit: Number(ticket.food_credit ?? 5000),
+      voted_king: Boolean(ticket.voted_king ?? false),
+      voted_queen: Boolean(ticket.voted_queen ?? false),
+      is_scanned: Boolean(ticket.is_scanned ?? false),
+      disabled: Boolean(ticket.disabled ?? false)
+    }))
+
+    return NextResponse.json(processedTickets, { status: 201 })
+  } catch (error) {
+    console.error('POST tickets error:', error)
+    return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 })
+  }
+}
+
+export async function PUT(request: NextRequest) {
+  try {
+    await dbConnect()
+    const { searchParams } = new URL(request.url)
+    const id = searchParams.get('id')
+    if (!id || id === 'undefined' || id.trim() === '') {
+      return NextResponse.json({ error: 'Ticket ID is required' }, { status: 400 })
+    }
+    const body = await request.json()
+
+    let ticket = null
+    
+    // First try to find ticket by ID or partial ID
+    if (mongoose.Types.ObjectId.isValid(id)) {
+      ticket = await Ticket.findById(id)
+    }
+    if (!ticket && id.length === 8) {
+      const allTickets = await Ticket.find().sort({ createdAt: -1 })
+      ticket = allTickets.find(t => String(t._id).endsWith(id))
+    }
+    
+    if (!ticket) {
+      return NextResponse.json({ error: 'Ticket not found' }, { status: 404 })
+    }
+    
+    // Now update the ticket we found
+    const updateData = {
+      ...body,
+      food_credit: body.food_credit !== undefined ? Number(body.food_credit) : ticket.food_credit
+    }
+    const updatedTicket = await Ticket.findByIdAndUpdate(
+      ticket._id,
+      { $set: updateData },
+      { new: true }
+    )
+    
+    // Ensure default values, correct types, and stringify _id
+    const ticketObj = {
+      ...updatedTicket!.toObject(),
+      _id: String(updatedTicket!._id),
+      food_credit: Number(updatedTicket!.food_credit ?? 5000),
+      voted_king: Boolean(updatedTicket!.voted_king ?? false),
+      voted_queen: Boolean(updatedTicket!.voted_queen ?? false),
+      is_scanned: Boolean(updatedTicket!.is_scanned ?? false),
+      disabled: Boolean(updatedTicket!.disabled ?? false)
+    }
+
+    return NextResponse.json(ticketObj, { status: 200 })
+  } catch (error) {
+    console.error(error)
+    return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 })
+  }
+}
+
+export async function DELETE(request: NextRequest) {
+  try {
+    await dbConnect()
+    const { searchParams } = new URL(request.url)
+    const id = searchParams.get('id')
+    if (!id || id === 'undefined' || id.trim() === '') {
+      return NextResponse.json({ error: 'Ticket ID is required' }, { status: 400 })
+    }
+
+    let ticket = null
+    
+    // First try to find ticket by ID or partial ID
+    if (mongoose.Types.ObjectId.isValid(id)) {
+      ticket = await Ticket.findById(id)
+    }
+    if (!ticket && id.length === 8) {
+      const allTickets = await Ticket.find().sort({ createdAt: -1 })
+      ticket = allTickets.find(t => String(t._id).endsWith(id))
+    }
+    
+    if (!ticket) {
+      return NextResponse.json({ error: 'Ticket not found' }, { status: 404 })
+    }
+    
+    // Now delete the ticket we found
+    await Ticket.findByIdAndDelete(ticket._id)
+
+    return NextResponse.json({ message: 'Ticket deleted' }, { status: 200 })
+  } catch (error) {
+    console.error(error)
+    return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 })
+  }
+}
