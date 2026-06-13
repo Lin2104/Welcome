@@ -9,7 +9,6 @@ A full-stack web application for managing a university fresher welcome event wit
 - **File Storage**: Cloudinary
 - **QR Code Generation/Scanning**: qrcode, html5-qrcode, sharp
 - **PDF Generation**: jsPDF
-- **Image Capture**: html2canvas
 
 ## Project Structure
 ```
@@ -32,6 +31,7 @@ fresherWelcome/
 │   ├── admin/                # Admin dashboard
 │   │   ├── tickets/          # Ticket management
 │   │   ├── candidates/       # Candidate management
+│   │   ├── admins/           # Admin management (NEW)
 │   │   ├── vendors/          # Vendor management (NEW)
 │   │   └── analytics/        # Live analytics
 │   ├── vendor/               # Vendor payment portal
@@ -54,7 +54,7 @@ fresherWelcome/
 │   ├── db.ts                 # MongoDB connection
 │   ├── cloudinary.ts         # Cloudinary config
 │   └── ticket-images.ts      # Ticket image generation (NEW)
-├── public/
+├── assets/
 │   ├── front.png             # Custom front ticket template
 │   └── back.png              # Custom back ticket template
 ```
@@ -64,24 +64,29 @@ fresherWelcome/
 ### 1. Student Features
 - **Login**: Scan ticket QR or enter ticket ID (supports full _id or 8-character partial ID)
 - **Vote**: Vote for King and Queen candidates (one vote each per ticket; prevents duplicate votes)
-- **Wallet**: View remaining food credit
+- **Wallet**: View remaining food credit (in MMK)
 - **Ticket Activation**: Tickets are marked active (disabled=false) upon first login
 
 ### 2. Admin Features
 - **Separate Admin Login**: `/auth/admin-login` for admin-only access
 - **Dashboard**: Live voting analytics
 - **Ticket Management**:
-  - Generate tickets in bulk with configurable food credit
+  - Generate tickets in bulk with configurable food credit (in MMK)
   - View ticket details (QR, credit, status, votes)
   - Edit ticket details (food credit, scanned status, disabled status)
   - Disable/Enable tickets
   - Delete tickets
   - Download individual tickets as images (front/back)
   - Download all tickets as PDF
+  - Auto-save ticket images to local `tickets/` folder in development
 - **Candidate Management**:
   - Add candidates with photos
   - Edit candidate details
   - Delete candidates
+- **Admin Management** (NEW):
+  - Create admin accounts (with email, password)
+  - Edit admin details
+  - Delete admin accounts
 - **Vendor Management** (NEW):
   - Create vendor accounts (with vendor_name, email, password)
   - Edit vendor details
@@ -93,7 +98,7 @@ fresherWelcome/
 - **Separate Vendor Login**: `/auth/vendor-login` for vendor-only access
 - **QR Scanner**: Scan student tickets to process payments
 - **Payment Processing**: Deduct food credit from ticket; supports multiple partial payments
-- **Transaction History**: View recent transactions (shows +$ for received payments)
+- **Transaction History**: View recent transactions (shows +MMK for received payments)
 - **Received Credit Display**: Shows total credit received by vendor (NEW)
 
 ### 4. Ticket Design
@@ -103,6 +108,7 @@ fresherWelcome/
 - QR code placed exactly in green region of front template
 - Downloadable as high-resolution PNG (front and back)
 - Generated using sharp for high quality
+- Auto-saved locally in `tickets/` folder in development mode
 
 ## Default Credentials
 Demo users are auto-created when you first try to log in (or after visiting `/api/init`):
@@ -123,6 +129,9 @@ Demo users are auto-created when you first try to log in (or after visiting `/ap
 4. Log in as admin at `/auth/admin-login` (demo admin is auto-created on first login)
 5. Log in as vendor at `/auth/vendor-login` (demo vendor is auto-created on first login)
 6. (Optional) Full database initialization: Visit `/api/init` in your browser to also add sample candidates and ticket
+
+## Currency
+All food credit and transactions are in **Myanmar Kyat (MMK)**.
 
 ## Completed Tasks
 ✅ Initial project setup with Next.js + Tailwind CSS
@@ -148,7 +157,9 @@ Demo users are auto-created when you first try to log in (or after visiting `/ap
 ✅ Users API for vendor/account management
 ✅ Added received_credit field to User model
 ✅ Separate admin and vendor login routes
-✅ Fixed credit resetting to $50 when it should be $0
 ✅ All APIs now handle 8-character partial ticket IDs
 ✅ All APIs gracefully handle invalid/undefined IDs
-✅ Transaction history now shows +$ for vendor received payments
+✅ Currency changed to MMK from USD
+✅ Separate admin and vendor management pages
+✅ Local ticket image saving (development only) to tickets/ folder
+✅ Demo users auto-created on first login if no users exist
