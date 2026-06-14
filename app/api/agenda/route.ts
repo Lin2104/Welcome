@@ -19,7 +19,7 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ ...agenda.toObject(), _id: String(agenda._id) }, { status: 200 })
     }
 
-    const agendas = await Agenda.find().sort({ startTime: 1 })
+    const agendas = await Agenda.find().sort({ createdAt: 1 })
     const processedAgendas = agendas.map((a: any) => ({
       ...a.toObject(),
       _id: String(a._id)
@@ -51,6 +51,12 @@ export async function PUT(request: NextRequest) {
     await dbConnect()
     const body = await request.json()
     const { id, ...updateData } = body
+
+    // If setting isCurrent to true, unset all others
+    if (updateData.isCurrent === true) {
+      await Agenda.updateMany({}, { isCurrent: false })
+    }
+
     const agenda = await Agenda.findByIdAndUpdate(id, updateData, { new: true })
     if (!agenda) {
       return NextResponse.json({ error: 'Agenda not found' }, { status: 404 })
