@@ -38,6 +38,7 @@ fresherWelcome/
 │   │   ├── admins/           # Admin management (NEW)
 │   │   ├── vendors/          # Vendor management (NEW)
 │   │   ├── vip-tickets/      # VIP ticket management for teachers (NEW)
+│   │   ├── settings/         # Settings management (YouTube Live URL) (NEW)
 │   │   └── analytics/        # Live analytics
 │   ├── vendor/               # Vendor payment portal
 │   ├── auth/
@@ -75,6 +76,7 @@ fresherWelcome/
 - **Ticket Activation**: Tickets are marked active (disabled=false) upon first login
 - **Matchmaker**: AI-powered candidate recommendation using vector search! (NEW)
 - **Event Agenda**: Real-time agenda timeline with current event highlight! (NEW)
+- **YouTube Live**: Watch the event live from home! (NEW)
 
 ### 2. Admin Features
 - **Separate Admin Login**: `/auth/admin-login` for admin-only access
@@ -111,6 +113,8 @@ fresherWelcome/
   - Create/Edit/Delete agenda items
   - Set active agenda with one click
   - Real-time auto-refresh on student view
+- **Settings Management**: (NEW)
+  - Set YouTube Live URL for remote viewing
 
 ### 3. Vendor Features
 - **Separate Vendor Login**: `/auth/vendor-login` for vendor-only access
@@ -210,3 +214,4 @@ All food credit and transactions are in **Myanmar Kyat (MMK)**.
 ✅ Embedding generation for candidates using OpenAI
 ✅ Event agenda with timeline view for students
 ✅ Admin agenda management with real-time updates
+✅ YouTube Live stream integration for remote viewing
