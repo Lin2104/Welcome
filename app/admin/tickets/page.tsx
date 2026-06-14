@@ -53,8 +53,11 @@ export default function AdminTicketsPage() {
       const data = await res.json()
       console.log('Fetched tickets data:', data)
 
+      const allTickets = Array.isArray(data) ? data : []
+      const studentTickets = allTickets.filter((t: any) => !t.isVIP)
+
       const ticketsWithQRs = await Promise.all(
-        (data || []).map(async (ticket: any) => ({
+        studentTickets.map(async (ticket: any) => ({
           ...ticket,
           food_credit: Number(ticket.food_credit ?? 5000),
           qrDataUrl: await QRCodeLib.toDataURL(ticket._id, { width: 200 }),

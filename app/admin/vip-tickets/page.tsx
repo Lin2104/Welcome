@@ -99,10 +99,11 @@ export default function AdminVIPTicketsPage() {
 
   const toggleDisable = async (ticket: TicketType) => {
     try {
-      await fetch('/api/tickets', {
+      console.log('Toggling VIP ticket:', ticket._id, !ticket.disabled)
+      await fetch(`/api/tickets?id=${ticket._id}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id: ticket._id, disabled: !ticket.disabled }),
+        body: JSON.stringify({ disabled: !ticket.disabled }),
       })
       await fetchTickets()
     } catch (e) {
@@ -113,10 +114,8 @@ export default function AdminVIPTicketsPage() {
   const deleteTicket = async (ticketId: string) => {
     if (!confirm('Are you sure you want to delete this ticket?')) return
     try {
-      await fetch('/api/tickets', {
+      await fetch(`/api/tickets?id=${ticketId}`, {
         method: 'DELETE',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id: ticketId }),
       })
       await fetchTickets()
     } catch (e) {
@@ -182,10 +181,16 @@ export default function AdminVIPTicketsPage() {
   const updateTicket = async () => {
     setSaving(true)
     try {
-      await fetch('/api/tickets', {
+      console.log('Updating VIP ticket:', selectedTicket?._id, editForm)
+      const updateData = {
+        food_credit: editForm.food_credit,
+        is_scanned: editForm.is_scanned,
+        disabled: editForm.disabled
+      }
+      await fetch(`/api/tickets?id=${selectedTicket?._id}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...editForm, isVIP: true }),
+        body: JSON.stringify(updateData),
       })
       await fetchTickets()
       setIsEditModalOpen(false)
