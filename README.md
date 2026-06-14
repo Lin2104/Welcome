@@ -128,6 +128,10 @@ fresherWelcome/
 ### Candidate Embedding
 All candidates automatically get an embedding generated using OpenAI's `text-embedding-3-small` when created or updated. The embedding combines the candidate's bio, hobbies, talents, department, name, and category.
 
+### Fallback Mode
+- **Dummy Embeddings**: If no `OPENAI_API_KEY` is provided, the system uses random dummy embeddings for development
+- **Fallback Candidates**: If MongoDB Vector Search index isn't available, returns random candidates
+
 ### MongoDB Atlas Vector Search Index
 1. Go to your MongoDB Atlas cluster
 2. Navigate to "Search" → "Create Index"
