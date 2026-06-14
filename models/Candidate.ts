@@ -35,7 +35,7 @@ const CandidateSchema: Schema = new Schema(
     votes: { type: Number, default: 0 },
     embedding: { type: [Number], required: false, default: undefined },
   },
-  { timestamps: { createdAt: 'createdAt', updatedAt: 'updatedAt' }
+  { timestamps: { createdAt: 'createdAt', updatedAt: 'updatedAt' } }
 )
 
 export default mongoose.models.Candidate || mongoose.model<ICandidate>('Candidate', CandidateSchema)
