@@ -8,11 +8,13 @@ import {
   Ticket,
   BarChart3,
   LogOut,
-  Crown
+  Crown,
+  Calendar
 } from 'lucide-react';
 
 const menuItems = [
   { id: 'dashboard', label: 'Dashboard', icon: Home, href: '/admin' },
+  { id: 'agenda', label: 'Event Agenda', icon: Calendar, href: '/admin/agenda' },
   { id: 'tickets', label: 'Ticket Management', icon: Ticket, href: '/admin/tickets' },
   { id: 'vip-tickets', label: 'VIP Ticket Management', icon: Crown, href: '/admin/vip-tickets' },
   { id: 'admins', label: 'Admin Management', icon: Users, href: '/admin/admins' },

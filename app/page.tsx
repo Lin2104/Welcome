@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import BottomNavigation from '@/components/BottomNavigation'
+import AgendaWidget from '@/components/AgendaWidget'
 
 export default function Home() {
   const router = useRouter()
@@ -57,7 +58,9 @@ export default function Home() {
   return (
     <div className="pb-24">
       <div className="p-6">
-        <div className={`rounded-2xl p-6 mb-6 ${
+        <AgendaWidget />
+
+        <div className={`rounded-2xl p-6 mb-6 mt-6 ${
           isVIP 
             ? 'bg-gradient-to-br from-amber-900 via-yellow-800 to-amber-900 border-2 border-yellow-500/30' 
             : 'bg-gradient-to-br from-royal-blue to-deep-purple'
