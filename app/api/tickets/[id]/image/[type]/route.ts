@@ -17,12 +17,12 @@ export async function GET(
       return NextResponse.json({ error: 'Ticket not found' }, { status: 404 })
     }
     console.log('Ticket found! Generating image...')
-    const buffer = await generateTicketImage(id, type)
+    const buffer = await generateTicketImage(id, type, ticket.isVIP)
     console.log('Image generated!')
     return new NextResponse(buffer as unknown as BodyInit, {
       headers: {
         'Content-Type': 'image/png',
-        'Content-Disposition': `attachment; filename="ticket-${String(ticket._id).slice(0, 8)}-${type}.png"`,
+        'Content-Disposition': `attachment; filename="${ticket.isVIP ? 'vip-' : ''}ticket-${String(ticket._id).slice(-8)}-${type}.png"`,
       },
     })
   } catch (error) {

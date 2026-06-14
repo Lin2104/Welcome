@@ -99,7 +99,7 @@ export async function POST(request: NextRequest) {
     if (process.env.NODE_ENV === 'development') {
       console.log('Generating and saving ticket images...')
       for (const ticket of newTickets) {
-        await generateTicketImage(String(ticket._id), 'front', true)
+        await generateTicketImage(String(ticket._id), 'front', ticket.isVIP)
       }
       console.log('Ticket images saved!')
     }

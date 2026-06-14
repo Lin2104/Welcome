@@ -6,35 +6,40 @@ import fs from 'fs/promises'
 export async function generateTicketImage(
   ticketId: string, 
   type: 'front' | 'back', 
+  isVIP: boolean = false,
   saveToFile = false
 ) {
-  const frontPath = path.join(process.cwd(), 'assets', 'front.png')
-  const backPath = path.join(process.cwd(), 'assets', 'back.png')
+  const frontPath = path.join(process.cwd(), 'assets', isVIP ? 'Vip_front.png' : 'front.png')
+  const backPath = path.join(process.cwd(), 'assets', isVIP ? 'Vip_back.png' : 'back.png')
   
   const qrDataUrl = await QRCode.toDataURL(ticketId, { width: 300, margin: 1 })
   const qrBuffer = Buffer.from(qrDataUrl.split(',')[1], 'base64')
   
-  // Resize QR code to exactly 248x216
+  // Resize QR code: VIP has 224x221, regular has 223x227
+  const qrWidth = isVIP ? 224 : 223
+  const qrHeight = isVIP ? 221 : 227
   const resizedQrBuffer = await sharp(qrBuffer)
-    .resize(223, 227, { fit: 'fill' })
+    .resize(qrWidth, qrHeight, { fit: 'fill' })
     .png()
     .toBuffer()
 
   let imageBuffer: Buffer
   if (type === 'front') {
-    // Position QR exactly at specified coordinates
+    // Position QR exactly: VIP has left 240, top 368; regular has left 224, top 402
+    const qrLeft = isVIP ? 240 : 224
+    const qrTop = isVIP ? 368 : 402
     imageBuffer = await sharp(frontPath)
       .composite([
         {
           input: resizedQrBuffer,
-          left: 224,
-          top: 402,
+          left: qrLeft,
+          top: qrTop,
         }
       ])
       .png()
       .toBuffer()
   } else {
-    // For back.png, just return as is
+    // For back, just return as is
     imageBuffer = await sharp(backPath).png().toBuffer()
   }
 
@@ -47,7 +52,7 @@ export async function generateTicketImage(
       await fs.mkdir(ticketsFolder, { recursive: true })
     }
     
-    const fileName = `${ticketId}-${type}.png`
+    const fileName = `${isVIP ? 'vip-' : ''}${ticketId}-${type}.png`
     const filePath = path.join(ticketsFolder, fileName)
     await fs.writeFile(filePath, imageBuffer)
     console.log(`Saved ticket image to ${filePath}`)
