@@ -77,11 +77,7 @@ export default function AgendaPage() {
                 <div className={`flex-1 ${
                   index % 2 === 0 ? 'pr-1/2 text-right' : 'pl-1/2 text-left'
                 }`}>
-                  <div className={`p-4 ${
-                    agenda.isCurrent
-                      ? 'bg-green-500/20'
-                      : 'bg-transparent'
-                  }`}>
+                  <div className="p-4">
                     <h3 className={`text-xl font-bold ${
                       agenda.isCurrent ? 'text-green-400 animate-pulse' : 'text-white'
                     }`}>
