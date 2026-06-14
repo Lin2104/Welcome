@@ -1,7 +1,7 @@
 'use client'
 
 import { useRouter, usePathname } from 'next/navigation'
-import { Home, Users, Wallet } from 'lucide-react'
+import { Home, Users, Wallet, Calendar } from 'lucide-react'
 
 export default function BottomNavigation() {
   const router = useRouter()
@@ -9,6 +9,7 @@ export default function BottomNavigation() {
 
   const navItems = [
     { id: 'home', label: 'Home', icon: Home, path: '/' },
+    { id: 'agenda', label: 'Agenda', icon: Calendar, path: '/agenda' },
     { id: 'contestants', label: 'Contestants', icon: Users, path: '/contestants' },
     { id: 'wallet', label: 'Wallet', icon: Wallet, path: '/wallet' },
   ]
