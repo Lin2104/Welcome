@@ -19,24 +19,22 @@ export default function TicketDesign({ ticket }: TicketDesignProps) {
     }
   }, [ticket?._id])
 
+  const ticketIdDisplay = ticket?._id ? ticket._id.slice(-8).toUpperCase() : 'N/A'
+  const foodCredit = Number(ticket?.food_credit ?? (isVIP ? 10000 : 5000))
+
   return (
     <div className="space-y-6">
-      {/* Ticket Front */}
-      <div 
-        ref={frontRef} 
-        className={`w-full max-w-md mx-auto rounded-3xl overflow-hidden shadow-2xl border p-6 ${
-          isVIP
-            ? 'bg-gradient-to-br from-amber-900 via-yellow-800 to-amber-900 border-yellow-500/50'
-            : 'bg-gradient-to-br from-indigo-900 via-purple-900 to-indigo-950 border-indigo-700/50'
-        }`}
-      >
-        {/* Header */}
+      <div ref={frontRef} className={
+        isVIP
+          ? 'w-full max-w-md mx-auto bg-gradient-to-br from-amber-900 via-yellow-800 to-amber-900 rounded-3xl overflow-hidden shadow-2xl border-2 border-yellow-500/30 p-6'
+          : 'w-full max-w-md mx-auto bg-gradient-to-br from-indigo-900 via-purple-900 to-indigo-950 rounded-3xl overflow-hidden shadow-2xl border border-indigo-700/50 p-6'
+      }>
         <div className="text-center mb-8">
-          <div className={`inline-flex items-center justify-center w-20 h-20 rounded-full mb-4 shadow-lg ${
-          isVIP 
-            ? 'bg-gradient-to-br from-yellow-300 to-amber-500' 
-            : 'bg-gradient-to-br from-yellow-400 to-orange-500'
-        }`}>
+          <div className={
+            isVIP
+              ? 'inline-flex items-center justify-center w-20 h-20 bg-gradient-to-br from-yellow-300 to-amber-500 rounded-full mb-4 shadow-lg'
+              : 'inline-flex items-center justify-center w-20 h-20 bg-gradient-to-br from-yellow-400 to-orange-500 rounded-full mb-4 shadow-lg'
+          }>
             <span className="text-4xl">👑</span>
           </div>
           {isVIP && (
@@ -44,73 +42,87 @@ export default function TicketDesign({ ticket }: TicketDesignProps) {
               TEACHER VIP PASS
             </span>
           )}
-          <h1 className={`text-3xl font-black text-transparent bg-clip-text tracking-wide ${
-            isVIP 
-              ? 'bg-gradient-to-r from-yellow-200 to-amber-300' 
-              : 'bg-gradient-to-r from-yellow-300 to-orange-400'
-          }`}>
+          <h1 className={
+            isVIP
+              ? 'text-3xl font-black text-transparent bg-clip-text bg-gradient-to-r from-yellow-200 to-amber-300 tracking-wide'
+              : 'text-3xl font-black text-transparent bg-clip-text bg-gradient-to-r from-yellow-300 to-orange-400 tracking-wide'
+          }>
             FRESHER WELCOME
           </h1>
-          <p className={`text-sm mt-2 font-medium tracking-wider uppercase ${
-            isVIP ? 'text-yellow-100' : 'text-indigo-200'}`}>
+          <p className={
+            isVIP ? 'text-yellow-100 text-sm mt-2 font-medium tracking-wider uppercase'
+            : 'text-indigo-200 text-sm mt-2 font-medium tracking-wider uppercase'
+          }>
             King & Queen Selection
           </p>
         </div>
 
-        {/* Decorative Divider */}
         <div className="flex items-center justify-center gap-4 my-6">
-          <div className={`h-px bg-gradient-to-r from-transparent ${
-          isVIP ? 'via-yellow-300' : 'via-yellow-400'} to-transparent flex-1`}></div>
-          <div className={`w-3 h-3 rounded-full ${isVIP ? 'bg-yellow-300' : 'bg-yellow-400'`}></div>
-          <div className={`h-px bg-gradient-to-r from-transparent ${
-          isVIP ? 'via-yellow-300' : 'via-yellow-400'} to-transparent flex-1`}></div>
+          <div className={
+            isVIP
+              ? 'h-px bg-gradient-to-r from-transparent via-yellow-300 to-transparent flex-1'
+              : 'h-px bg-gradient-to-r from-transparent via-yellow-400 to-transparent flex-1'
+          }></div>
+          <div className={
+            isVIP ? 'w-3 h-3 bg-yellow-300 rounded-full' : 'w-3 h-3 bg-yellow-400 rounded-full'
+          }></div>
+          <div className={
+            isVIP
+              ? 'h-px bg-gradient-to-r from-transparent via-yellow-300 to-transparent flex-1'
+              : 'h-px bg-gradient-to-r from-transparent via-yellow-400 to-transparent flex-1'
+          }></div>
         </div>
 
-        {/* Ticket ID */}
         <div className="text-center mb-8">
-          <p className={`text-xs uppercase tracking-widest mb-1 ${isVIP ? 'text-yellow-200' : 'text-indigo-300'}`}>
+          <p className={
+            isVIP ? 'text-yellow-200 text-xs uppercase tracking-widest mb-1'
+            : 'text-indigo-300 text-xs uppercase tracking-widest mb-1'
+          }>
             {isVIP ? 'VIP Ticket Code' : 'Ticket Code'}
           </p>
           <p className="text-3xl font-black text-white font-mono tracking-widest">
-            #{ticket?._id?.slice(-8).toUpperCase()}
+            #{ticketIdDisplay}
           </p>
         </div>
 
-        {/* QR Code */}
         <div className="flex justify-center mb-6">
-          <div className={`p-4 rounded-2xl shadow-xl ${isVIP ? 'bg-gradient-to-br from-yellow-100 to-yellow-200' : 'bg-white'}`}>
+          <div className={
+            isVIP
+              ? 'bg-gradient-to-br from-yellow-100 to-yellow-200 p-4 rounded-2xl shadow-xl'
+              : 'bg-white p-4 rounded-2xl shadow-xl'
+          }>
             {qrDataUrl && <img src={qrDataUrl} alt="QR Code" className="w-40 h-40" />}
           </div>
         </div>
 
-        {/* Footer */}
-        <div className={`text-center text-xs space-y-1 ${isVIP ? 'text-yellow-200' : 'text-indigo-300'}`}>
+        <div className={
+          isVIP ? 'text-center text-yellow-200 text-xs space-y-1'
+          : 'text-center text-indigo-300 text-xs space-y-1'
+        }>
           <p>{isVIP ? '👨‍🏫 Teacher Entry Pass' : '🎓 Student Entry Pass'}</p>
           <p>📅 Valid on Event Day</p>
-          <p>🍔 Food Credit: {ticket?.food_credit?.toLocaleString()} MMK</p>
+          <p>🍔 Food Credit: {foodCredit.toLocaleString()} MMK</p>
         </div>
       </div>
 
-      {/* Ticket Back */}
-      <div 
-        ref={backRef} 
-        className={`w-full max-w-md mx-auto rounded-3xl overflow-hidden shadow-2xl border p-6 ${
-          isVIP
-            ? 'bg-gradient-to-br from-amber-900 via-yellow-900 to-amber-900 border-yellow-700/50'
-            : 'bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 border-slate-700/50'
-        }`}
-      >
-        <h2 className={`text-xl font-bold mb-6 text-center ${isVIP ? 'text-yellow-400' : 'text-yellow-400'}`}>
+      <div ref={backRef} className={
+        isVIP
+          ? 'w-full max-w-md mx-auto bg-gradient-to-br from-amber-900 via-yellow-900 to-amber-900 rounded-3xl overflow-hidden shadow-2xl border border-yellow-700/50 p-6'
+          : 'w-full max-w-md mx-auto bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 rounded-3xl overflow-hidden shadow-2xl border border-slate-700/50 p-6'
+      }>
+        <h2 className="text-xl font-bold mb-6 text-center text-yellow-400">
           {isVIP ? 'VIP Event Details 👑' : 'Event Details'}
         </h2>
-        
+
         <div className="space-y-4">
           <div className="flex items-start gap-3 p-4 bg-slate-700/30 rounded-xl">
             <span className="text-2xl">📍</span>
             <div>
-              <p className={`text-xs uppercase tracking-wider mb-1 ${isVIP ? 'text-yellow-300' : 'text-slate-400'}`}>
-                Venue
-              </p>
+              <p className={
+                isVIP
+                  ? 'text-yellow-300 text-xs uppercase tracking-wider mb-1'
+                  : 'text-slate-400 text-xs uppercase tracking-wider mb-1'
+              }>Venue</p>
               <p className="text-white font-semibold">Main Campus Auditorium</p>
             </div>
           </div>
@@ -118,9 +130,11 @@ export default function TicketDesign({ ticket }: TicketDesignProps) {
           <div className="flex items-start gap-3 p-4 bg-slate-700/30 rounded-xl">
             <span className="text-2xl">📅</span>
             <div>
-              <p className={`text-xs uppercase tracking-wider mb-1 ${isVIP ? 'text-yellow-300' : 'text-slate-400'}`}>
-                Date & Time
-              </p>
+              <p className={
+                isVIP
+                  ? 'text-yellow-300 text-xs uppercase tracking-wider mb-1'
+                  : 'text-slate-400 text-xs uppercase tracking-wider mb-1'
+              }>Date & Time</p>
               <p className="text-white font-semibold">To Be Announced</p>
             </div>
           </div>
@@ -128,26 +142,30 @@ export default function TicketDesign({ ticket }: TicketDesignProps) {
           <div className="flex items-start gap-3 p-4 bg-slate-700/30 rounded-xl">
             <span className="text-2xl">🎤</span>
             <div>
-              <p className={`text-xs uppercase tracking-wider mb-1 ${isVIP ? 'text-yellow-300' : 'text-slate-400'}`}>
-                Organized By
-              </p>
+              <p className={
+                isVIP
+                  ? 'text-yellow-300 text-xs uppercase tracking-wider mb-1'
+                  : 'text-slate-400 text-xs uppercase tracking-wider mb-1'
+              }>Organized By</p>
               <p className="text-white font-semibold">Student Council Committee</p>
             </div>
           </div>
 
-          <div className={`flex items-start gap-3 p-4 rounded-xl ${
-            isVIP 
-              ? 'bg-yellow-500/20 border border-yellow-500/30' 
-              : 'bg-yellow-500/10 border border-yellow-500/20'
-          }`}>
+          <div className={
+            isVIP
+              ? 'flex items-start gap-3 p-4 bg-yellow-500/20 border border-yellow-500/30 rounded-xl'
+              : 'flex items-start gap-3 p-4 bg-yellow-500/10 border border-yellow-500/20 rounded-xl'
+          }>
             <span className="text-2xl">⚠️</span>
             <div>
-              <p className={`text-xs uppercase tracking-wider mb-1 ${isVIP ? 'text-yellow-300' : 'text-yellow-400'}`}>
-                Important Note
-              </p>
+              <p className={
+                isVIP
+                  ? 'text-yellow-300 text-xs uppercase tracking-wider mb-1'
+                  : 'text-yellow-400 text-xs uppercase tracking-wider mb-1'
+              }>Important Note</p>
               <p className="text-slate-300 text-sm">
-                {isVIP 
-                  ? 'VIP ticket includes priority seating and complimentary refreshments. Valid for one teacher only.' 
+                {isVIP
+                  ? 'VIP ticket includes priority seating and complimentary refreshments. Valid for one teacher only.'
                   : 'This ticket is valid for one person only. Do not lose your ticket.'}
               </p>
             </div>
