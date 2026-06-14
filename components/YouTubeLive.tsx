@@ -40,7 +40,14 @@ export default function YouTubeLive() {
   }
 
   if (!youtubeLiveUrl) {
-    return null
+    return (
+      <div className="bg-slate-800/80 backdrop-blur-xl rounded-2xl p-6 border border-slate-700">
+        <h2 className="text-xl font-bold text-gold mb-4 flex items-center gap-2">
+          📺 YouTube Live Stream
+        </h2>
+        <p className="text-slate-400">No live stream available yet. Check back soon!</p>
+      </div>
+    )
   }
 
   const videoId = extractYouTubeId(youtubeLiveUrl)
