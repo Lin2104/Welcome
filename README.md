@@ -31,6 +31,7 @@ fresherWelcome/
 │   ├── login/                # Student QR/login page
 │   ├── contestants/          # Contestant gallery & voting (with Matchmaker widget)
 │   ├── wallet/               # Student wallet page
+│   ├── agenda/               # Event agenda timeline page (NEW)
 │   ├── admin/                # Admin dashboard
 │   │   ├── tickets/          # Ticket management
 │   │   ├── candidates/       # Candidate management
@@ -73,6 +74,7 @@ fresherWelcome/
 - **Wallet**: View remaining food credit (in MMK)
 - **Ticket Activation**: Tickets are marked active (disabled=false) upon first login
 - **Matchmaker**: AI-powered candidate recommendation using vector search! (NEW)
+- **Event Agenda**: Real-time agenda timeline with current event highlight! (NEW)
 
 ### 2. Admin Features
 - **Separate Admin Login**: `/auth/admin-login` for admin-only access
@@ -105,6 +107,10 @@ fresherWelcome/
   - Delete vendor accounts
   - View vendor's received_credit
 - **Analytics**: Real-time vote tracking
+- **Event Agenda Management**: (NEW)
+  - Create/Edit/Delete agenda items
+  - Set active agenda with one click
+  - Real-time auto-refresh on student view
 
 ### 3. Vendor Features
 - **Separate Vendor Login**: `/auth/vendor-login` for vendor-only access
@@ -202,3 +208,5 @@ All food credit and transactions are in **Myanmar Kyat (MMK)**.
 ✅ VIP ticket management for teachers with special styling
 ✅ AI-powered candidate matchmaker using vector search
 ✅ Embedding generation for candidates using OpenAI
+✅ Event agenda with timeline view for students
+✅ Admin agenda management with real-time updates
