@@ -3,12 +3,13 @@
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import BottomNavigation from '@/components/BottomNavigation'
-import { Wallet } from 'lucide-react'
+import { Wallet, Crown } from 'lucide-react'
 
 export default function WalletPage() {
   const router = useRouter()
   const [ticket, setTicket] = useState<any>(null)
   const [loading, setLoading] = useState(true)
+  const isVIP = Boolean(ticket?.isVIP)
 
   useEffect(() => {
     const storedTicketId = localStorage.getItem('ticketId')
@@ -39,7 +40,7 @@ export default function WalletPage() {
       // Ensure food_credit is a number
       const processedTicket = {
         ...data,
-        food_credit: Number(data.food_credit ?? 5000)
+        food_credit: Number(data.food_credit ?? (data.isVIP ? 10000 : 5000))
       }
       
       setTicket(processedTicket)
@@ -63,24 +64,47 @@ export default function WalletPage() {
   return (
     <div className="pb-24">
       <div className="p-6">
-        <h1 className="text-2xl font-bold text-white mb-6">
-          My Wallet 💳
-        </h1>
+        <div className="flex items-center justify-between mb-6">
+          <h1 className="text-2xl font-bold text-white">
+            My Wallet 💳
+          </h1>
+          {isVIP && (
+            <span className="bg-yellow-400/20 text-yellow-300 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider border border-yellow-400/30 flex items-center gap-1">
+              <Crown size={12} />
+              VIP
+            </span>
+          )}
+        </div>
         
-        <div className="bg-gradient-to-br from-royal-blue to-deep-purple rounded-2xl p-6">
+        <div className={`rounded-2xl p-6 ${
+          isVIP
+            ? 'bg-gradient-to-br from-amber-900 via-yellow-800 to-amber-900 border-2 border-yellow-500/30'
+            : 'bg-gradient-to-br from-royal-blue to-deep-purple'
+        }`}>
           <div className="flex items-center justify-between mb-4">
-          <Wallet size={32} className="text-gold" />
-          <span className="text-slate-300 text-sm">
-            Ticket #{ticketIdDisplay}
-          </span>
+            <Wallet size={32} className={isVIP ? 'text-yellow-300' : 'text-gold'} />
+            <span className={`text-sm ${isVIP ? 'text-yellow-100' : 'text-slate-300'}`}>
+              {isVIP ? 'Teacher' : 'Ticket'} #{ticketIdDisplay}
+            </span>
+          </div>
+          <div>
+            <p className={`text-sm mb-1 ${isVIP ? 'text-yellow-200' : 'text-slate-300'}`}>Available Balance</p>
+            <p className="text-4xl font-bold text-white">
+              {Number(ticket?.food_credit ?? 0).toLocaleString()} MMK
+            </p>
+          </div>
         </div>
-        <div>
-          <p className="text-slate-300 text-sm mb-1">Available Balance</p>
-          <p className="text-4xl font-bold text-white">
-            {Number(ticket?.food_credit ?? 0).toLocaleString()} MMK
-          </p>
-        </div>
-      </div>
+
+        {isVIP && (
+          <div className="mt-6 bg-yellow-500/10 border border-yellow-500/20 rounded-xl p-4">
+            <p className="text-yellow-400 text-sm font-medium mb-2">🌟 VIP Wallet Benefits</p>
+            <ul className="text-slate-300 text-xs space-y-1">
+              <li>• Complimentary refreshments</li>
+              <li>• Priority access to food stalls</li>
+              <li>• Higher initial credit</li>
+            </ul>
+          </div>
+        )}
       </div>
       <BottomNavigation />
     </div>

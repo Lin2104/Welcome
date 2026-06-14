@@ -38,11 +38,12 @@ export async function GET(request: NextRequest) {
       const ticketObj = {
         ...ticket.toObject(),
         _id: String(ticket._id),
-        food_credit: Number(ticket.food_credit ?? 5000),
+        food_credit: Number(ticket.food_credit ?? (ticket.isVIP ? 10000 : 5000)),
         voted_king: Boolean(ticket.voted_king ?? false),
         voted_queen: Boolean(ticket.voted_queen ?? false),
         is_scanned: Boolean(ticket.is_scanned ?? false),
-        disabled: Boolean(ticket.disabled ?? false)
+        disabled: Boolean(ticket.disabled ?? false),
+        isVIP: Boolean(ticket.isVIP ?? false)
       }
       return NextResponse.json(ticketObj, { status: 200 })
     }
@@ -56,11 +57,12 @@ export async function GET(request: NextRequest) {
     const processedTickets = tickets.map(ticket => ({
       ...ticket.toObject(),
       _id: String(ticket._id),
-      food_credit: Number(ticket.food_credit ?? 5000),
+      food_credit: Number(ticket.food_credit ?? (ticket.isVIP ? 10000 : 5000)),
       voted_king: Boolean(ticket.voted_king ?? false),
       voted_queen: Boolean(ticket.voted_queen ?? false),
       is_scanned: Boolean(ticket.is_scanned ?? false),
-      disabled: Boolean(ticket.disabled ?? false)
+      disabled: Boolean(ticket.disabled ?? false),
+      isVIP: Boolean(ticket.isVIP ?? false)
     }))
     console.log('Processed tickets to return:', processedTickets.map(t => t._id))
     return NextResponse.json(processedTickets, { status: 200 })
@@ -74,17 +76,18 @@ export async function POST(request: NextRequest) {
   try {
     await dbConnect()
     const body = await request.json()
-    const { count, credit } = body
+    const { count, credit, isVIP } = body
 
     // Create tickets one by one with unique IDs
     const newTickets = []
     for (let i = 0; i < (count || 10); i++) {
       const ticket = new Ticket({
-        food_credit: Number(credit || 5000),
+        food_credit: Number(credit || (isVIP ? 10000 : 5000)),
         voted_king: false,
         voted_queen: false,
         is_scanned: false,
-        disabled: true
+        disabled: true,
+        isVIP: Boolean(isVIP || false)
       })
       const savedTicket = await ticket.save()
       newTickets.push(savedTicket)
@@ -105,11 +108,12 @@ export async function POST(request: NextRequest) {
     const processedTickets = newTickets.map(ticket => ({
       ...ticket.toObject(),
       _id: String(ticket._id),
-      food_credit: Number(ticket.food_credit ?? 5000),
+      food_credit: Number(ticket.food_credit ?? (ticket.isVIP ? 10000 : 5000)),
       voted_king: Boolean(ticket.voted_king ?? false),
       voted_queen: Boolean(ticket.voted_queen ?? false),
       is_scanned: Boolean(ticket.is_scanned ?? false),
-      disabled: Boolean(ticket.disabled ?? false)
+      disabled: Boolean(ticket.disabled ?? false),
+      isVIP: Boolean(ticket.isVIP ?? false)
     }))
 
     return NextResponse.json(processedTickets, { status: 201 })

@@ -6,6 +6,7 @@ export interface ITicket extends Document {
   voted_queen: boolean
   is_scanned: boolean
   disabled: boolean
+  isVIP: boolean
   createdAt: Date
   updatedAt: Date
 }
@@ -17,6 +18,7 @@ const TicketSchema: Schema = new Schema(
     voted_queen: { type: Boolean, default: false },
     is_scanned: { type: Boolean, default: false },
     disabled: { type: Boolean, default: true }, // New tickets are inactive by default
+    isVIP: { type: Boolean, default: false }, // VIP ticket for teachers
   },
   { timestamps: true }
 )

@@ -8,6 +8,7 @@ export default function Home() {
   const router = useRouter()
   const [ticket, setTicket] = useState<any>(null)
   const [loading, setLoading] = useState(true)
+  const isVIP = Boolean(ticket?.isVIP)
 
   useEffect(() => {
     const storedTicketId = localStorage.getItem('ticketId')
@@ -56,12 +57,23 @@ export default function Home() {
   return (
     <div className="pb-24">
       <div className="p-6">
-        <div className="bg-gradient-to-br from-royal-blue to-deep-purple rounded-2xl p-6 mb-6">
-          <h1 className="text-2xl font-bold text-gold mb-2">
-            Welcome! 👑
-          </h1>
-          <p className="text-slate-200">
-            Ticket #{ticketIdDisplay}
+        <div className={`rounded-2xl p-6 mb-6 ${
+          isVIP 
+            ? 'bg-gradient-to-br from-amber-900 via-yellow-800 to-amber-900 border-2 border-yellow-500/30' 
+            : 'bg-gradient-to-br from-royal-blue to-deep-purple'
+        }`}>
+          <div className="flex items-center justify-between mb-2">
+            <h1 className={`text-2xl font-bold ${isVIP ? 'text-yellow-300' : 'text-gold'}`}>
+              Welcome! 👑
+            </h1>
+            {isVIP && (
+              <span className="bg-yellow-400/20 text-yellow-300 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider border border-yellow-400/30">
+                VIP
+              </span>
+            )}
+          </div>
+          <p className={isVIP ? 'text-yellow-100' : 'text-slate-200'}>
+            {isVIP ? 'Teacher' : 'Ticket'} #{ticketIdDisplay}
           </p>
         </div>
         
@@ -80,10 +92,23 @@ export default function Home() {
           </div>
         </div>
 
+        {isVIP && (
+          <div className="bg-yellow-500/10 border border-yellow-500/20 rounded-xl p-4 mb-6">
+            <p className="text-yellow-400 text-sm font-medium mb-1">🌟 VIP Benefits</p>
+            <p className="text-slate-300 text-xs">
+              Enjoy priority seating, complimentary refreshments, and exclusive access to VIP area!
+            </p>
+          </div>
+        )}
+
         <div className="space-y-3">
           <button
             onClick={() => router.push('/contestants')}
-            className="w-full bg-gold text-royal-blue font-bold py-4 rounded-xl hover:bg-yellow-300 transition-colors"
+            className={`w-full font-bold py-4 rounded-xl transition-colors ${
+              isVIP 
+                ? 'bg-gradient-to-r from-yellow-500 to-amber-600 text-amber-900 hover:from-yellow-400 hover:to-amber-500' 
+                : 'bg-gold text-royal-blue hover:bg-yellow-300'
+            }`}
           >
             Vote Now!
           </button>

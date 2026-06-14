@@ -24,6 +24,7 @@ export default function ContestantsPage() {
   const [candidates, setCandidates] = useState<Candidate[]>([])
   const [activeTab, setActiveTab] = useState<'king' | 'queen'>('king')
   const [loading, setLoading] = useState(true)
+  const isVIP = Boolean(ticket?.isVIP)
 
   useEffect(() => {
     const storedTicketId = localStorage.getItem('ticketId')
@@ -106,16 +107,25 @@ export default function ContestantsPage() {
   return (
     <div className="pb-24">
       <div className="p-6">
-        <h1 className="text-2xl font-bold text-white mb-6">
-          Contestants 👑
-        </h1>
+        <div className="flex items-center justify-between mb-6">
+          <h1 className="text-2xl font-bold text-white">
+            Contestants 👑
+          </h1>
+          {isVIP && (
+            <span className="bg-yellow-400/20 text-yellow-300 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider border border-yellow-400/30">
+              VIP
+            </span>
+          )}
+        </div>
         
         <div className="flex gap-2 mb-6">
           <button
             onClick={() => setActiveTab('king')}
             className={`flex-1 py-3 rounded-xl font-medium transition-colors ${
               activeTab === 'king'
-                ? 'bg-gold text-royal-blue'
+                ? isVIP
+                  ? 'bg-gradient-to-r from-yellow-500 to-amber-600 text-amber-900'
+                  : 'bg-gold text-royal-blue'
                 : 'bg-slate-800 text-slate-400'
             }`}
           >
@@ -125,7 +135,9 @@ export default function ContestantsPage() {
             onClick={() => setActiveTab('queen')}
             className={`flex-1 py-3 rounded-xl font-medium transition-colors ${
               activeTab === 'queen'
-                ? 'bg-gold text-royal-blue'
+                ? isVIP
+                  ? 'bg-gradient-to-r from-yellow-500 to-amber-600 text-amber-900'
+                  : 'bg-gold text-royal-blue'
                 : 'bg-slate-800 text-slate-400'
             }`}
           >
