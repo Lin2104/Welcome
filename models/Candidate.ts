@@ -10,7 +10,9 @@ export interface ICandidate extends Document {
   bio: string
   photo_url: string
   votes: number
+  embedding?: number[]
   createdAt: Date
+  updatedAt: Date
 }
 
 const CandidateSchema: Schema = new Schema(
@@ -31,8 +33,9 @@ const CandidateSchema: Schema = new Schema(
       default: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&h=400&fit=crop',
     },
     votes: { type: Number, default: 0 },
+    embedding: { type: [Number], required: false, default: undefined },
   },
-  { timestamps: { createdAt: 'createdAt', updatedAt: 'updatedAt' } }
+  { timestamps: { createdAt: 'createdAt', updatedAt: 'updatedAt' }
 )
 
 export default mongoose.models.Candidate || mongoose.model<ICandidate>('Candidate', CandidateSchema)

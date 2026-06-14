@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import dbConnect from '@/lib/db'
 import Candidate from '@/models/Candidate'
 import cloudinary from '@/lib/cloudinary'
+import { generateEmbedding, combineCandidateText } from '@/lib/embeddings'
 
 export const revalidate = 0
 export const dynamic = 'force-dynamic'
@@ -21,7 +22,6 @@ export async function GET(request: NextRequest) {
     sortOptions[sortBy] = order === 'desc' ? -1 : 1
 
     const candidates = await Candidate.find(query).sort(sortOptions)
-    // Stringify _id for all candidates
     const processedCandidates = candidates.map(c => ({
       ...c.toObject(),
       _id: String(c._id)
@@ -67,7 +67,15 @@ export async function POST(request: NextRequest) {
     }
 
     const newCandidate = await Candidate.create(candidateData)
-    // Stringify _id for new candidate
+    
+    try {
+      const combinedText = combineCandidateText(newCandidate)
+      const embedding = await generateEmbedding(combinedText)
+      await Candidate.findByIdAndUpdate(newCandidate._id, { $set: { embedding } })
+    } catch (embeddingError) {
+      console.error('Error generating embedding for new candidate:', embeddingError)
+    }
+
     return NextResponse.json({
       ...newCandidate.toObject(),
       _id: String(newCandidate._id)
@@ -116,7 +124,14 @@ export async function PUT(request: NextRequest) {
       return NextResponse.json({ error: 'Candidate not found' }, { status: 404 })
     }
 
-    // Stringify _id for updated candidate
+    try {
+      const combinedText = combineCandidateText(candidate)
+      const embedding = await generateEmbedding(combinedText)
+      await Candidate.findByIdAndUpdate(id, { $set: { embedding } })
+    } catch (embeddingError) {
+      console.error('Error generating embedding for updated candidate:', embeddingError)
+    }
+
     return NextResponse.json({
       ...candidate.toObject(),
       _id: String(candidate._id)

@@ -1,6 +1,6 @@
 # Fresher Welcome King & Queen Selection System
 
-A full-stack web application for managing a university fresher welcome event with king/queen voting, ticket management, and vendor payment processing.
+A full-stack web application for managing a university fresher welcome event with king/queen voting, ticket management, vendor payment processing, and AI-powered candidate matchmaker!
 
 ## Tech Stack
 - **Frontend**: Next.js 15 (App Router), React 19, Tailwind CSS
@@ -9,13 +9,15 @@ A full-stack web application for managing a university fresher welcome event wit
 - **File Storage**: Cloudinary
 - **QR Code Generation/Scanning**: qrcode, html5-qrcode, sharp
 - **PDF Generation**: jsPDF
+- **Vector Search**: MongoDB Atlas Vector Search
+- **AI Embeddings**: OpenAI text-embedding-3-small
 
 ## Project Structure
 ```
 fresherWelcome/
 ├── app/
 │   ├── api/
-│   │   ├── candidates/       # Candidate CRUD API
+│   │   ├── candidates/       # Candidate CRUD API with auto-embedding
 │   │   ├── tickets/          # Ticket CRUD API (supports 8-character partial IDs)
 │   │   ├── votes/            # Vote submission API
 │   │   ├── transactions/     # Vendor payment transactions
@@ -24,15 +26,17 @@ fresherWelcome/
 │   │   ├── users/            # User (Admin/Vendor) CRUD API
 │   │   ├── tickets/[id]/image/[type] # Ticket image generation API
 │   │   ├── settings/         # System settings
-│   │   └── init/             # Database initialization
+│   │   ├── init/             # Database initialization
+│   │   └── matchmaker/       # Vector search candidate matchmaker API (NEW)
 │   ├── login/                # Student QR/login page
-│   ├── contestants/          # Contestant gallery & voting
+│   ├── contestants/          # Contestant gallery & voting (with Matchmaker widget)
 │   ├── wallet/               # Student wallet page
 │   ├── admin/                # Admin dashboard
 │   │   ├── tickets/          # Ticket management
 │   │   ├── candidates/       # Candidate management
 │   │   ├── admins/           # Admin management (NEW)
 │   │   ├── vendors/          # Vendor management (NEW)
+│   │   ├── vip-tickets/      # VIP ticket management for teachers (NEW)
 │   │   └── analytics/        # Live analytics
 │   ├── vendor/               # Vendor payment portal
 │   ├── auth/
@@ -42,10 +46,10 @@ fresherWelcome/
 ├── components/
 │   ├── BottomNavigation.tsx  # Student navigation
 │   ├── CandidateCard.tsx     # Contestant UI card
-│   └── TicketDesign.tsx      # Beautiful ticket preview (front/back)
+│   └── TicketDesign.tsx      # Beautiful ticket preview (front/back with VIP styling)
 ├── models/
-│   ├── Ticket.ts             # Ticket model (has food_credit, voted_king, voted_queen, is_scanned, disabled)
-│   ├── Candidate.ts          # Candidate model
+│   ├── Ticket.ts             # Ticket model (has food_credit, voted_king, voted_queen, is_scanned, disabled, isVIP)
+│   ├── Candidate.ts          # Candidate model (with embedding field for vector search)
 │   ├── Vote.ts               # Vote model
 │   ├── User.ts               # Admin/vendor user model (NEW: received_credit field)
 │   ├── Transaction.ts        # Transaction model
@@ -53,10 +57,12 @@ fresherWelcome/
 ├── lib/
 │   ├── db.ts                 # MongoDB connection
 │   ├── cloudinary.ts         # Cloudinary config
-│   └── ticket-images.ts      # Ticket image generation (NEW)
+│   ├── ticket-images.ts      # Ticket image generation
+│   └── embeddings.ts         # Embedding generation utility (NEW)
 ├── assets/
 │   ├── front.png             # Custom front ticket template
 │   └── back.png              # Custom back ticket template
+├── vector-search-index.json  # MongoDB Atlas Vector Search index config (NEW)
 ```
 
 ## Features Implemented
@@ -66,6 +72,7 @@ fresherWelcome/
 - **Vote**: Vote for King and Queen candidates (one vote each per ticket; prevents duplicate votes)
 - **Wallet**: View remaining food credit (in MMK)
 - **Ticket Activation**: Tickets are marked active (disabled=false) upon first login
+- **Matchmaker**: AI-powered candidate recommendation using vector search! (NEW)
 
 ### 2. Admin Features
 - **Separate Admin Login**: `/auth/admin-login` for admin-only access
@@ -79,10 +86,15 @@ fresherWelcome/
   - Download individual tickets as images (front/back)
   - Download all tickets as PDF
   - Auto-save ticket images to local `tickets/` folder in development
+- **VIP Ticket Management**: (NEW)
+  - Generate VIP tickets for teachers with higher default food credit
+  - Separate management UI for VIP tickets
+  - Special styling for VIP tickets
 - **Candidate Management**:
   - Add candidates with photos
   - Edit candidate details
   - Delete candidates
+  - Auto-generate embeddings for vector search on create/update (NEW)
 - **Admin Management** (NEW):
   - Create admin accounts (with email, password)
   - Edit admin details
@@ -103,12 +115,31 @@ fresherWelcome/
 
 ### 4. Ticket Design
 - Beautiful front design with purple/indigo gradient and gold accents
+- Special VIP ticket design with yellow/amber gradient
 - Back design with event details
 - Auto-generated QR code with ticket ID
 - QR code placed exactly in green region of front template
 - Downloadable as high-resolution PNG (front and back)
 - Generated using sharp for high quality
 - Auto-saved locally in `tickets/` folder in development mode
+
+## Vector Search & Matchmaker (NEW)
+
+### Candidate Embedding
+All candidates automatically get an embedding generated using OpenAI's `text-embedding-3-small` when created or updated. The embedding combines the candidate's bio, hobbies, talents, department, name, and category.
+
+### MongoDB Atlas Vector Search Index
+1. Go to your MongoDB Atlas cluster
+2. Navigate to "Search" → "Create Index"
+3. Select "JSON Editor"
+4. Paste the contents of `vector-search-index.json`
+5. Create the index named `candidate_vector_index`
+
+### How it Works
+1. Students type a query about their hobbies, major, or vibe
+2. The query is converted to an embedding
+3. MongoDB performs fast cosine similarity search to find top matching candidates
+4. Results are displayed with match score (0-100%)
 
 ## Default Credentials
 Demo users are auto-created when you first try to log in (or after visiting `/api/init`):
@@ -124,6 +155,7 @@ Demo users are auto-created when you first try to log in (or after visiting `/ap
    CLOUDINARY_CLOUD_NAME=...
    CLOUDINARY_API_KEY=...
    CLOUDINARY_API_SECRET=...
+   OPENAI_API_KEY=sk-...
    ```
 3. Start dev server: `npm run dev`
 4. Log in as admin at `/auth/admin-login` (demo admin is auto-created on first login)
@@ -163,3 +195,6 @@ All food credit and transactions are in **Myanmar Kyat (MMK)**.
 ✅ Separate admin and vendor management pages
 ✅ Local ticket image saving (development only) to tickets/ folder
 ✅ Demo users auto-created on first login if no users exist
+✅ VIP ticket management for teachers with special styling
+✅ AI-powered candidate matchmaker using vector search
+✅ Embedding generation for candidates using OpenAI
