@@ -3,25 +3,27 @@
 import { useEffect, useState } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import {
-  Home,
-  Users,
-  Ticket,
-  BarChart3,
-  LogOut,
-  Crown,
-  Calendar
-} from 'lucide-react';
+    Home,
+    Users,
+    Ticket,
+    BarChart3,
+    LogOut,
+    Crown,
+    Calendar,
+    Settings as SettingsIcon
+  } from 'lucide-react';
 
 const menuItems = [
-  { id: 'dashboard', label: 'Dashboard', icon: Home, href: '/admin' },
-  { id: 'agenda', label: 'Event Agenda', icon: Calendar, href: '/admin/agenda' },
-  { id: 'tickets', label: 'Ticket Management', icon: Ticket, href: '/admin/tickets' },
-  { id: 'vip-tickets', label: 'VIP Ticket Management', icon: Crown, href: '/admin/vip-tickets' },
-  { id: 'admins', label: 'Admin Management', icon: Users, href: '/admin/admins' },
-  { id: 'vendors', label: 'Vendor Management', icon: Users, href: '/admin/vendors' },
-  { id: 'candidates', label: 'Candidates', icon: Crown, href: '/admin/candidates' },
-  { id: 'analytics', label: 'Analytics', icon: BarChart3, href: '/admin/analytics' },
-];
+    { id: 'dashboard', label: 'Dashboard', icon: Home, href: '/admin' },
+    { id: 'agenda', label: 'Event Agenda', icon: Calendar, href: '/admin/agenda' },
+    { id: 'tickets', label: 'Ticket Management', icon: Ticket, href: '/admin/tickets' },
+    { id: 'vip-tickets', label: 'VIP Ticket Management', icon: Crown, href: '/admin/vip-tickets' },
+    { id: 'admins', label: 'Admin Management', icon: Users, href: '/admin/admins' },
+    { id: 'vendors', label: 'Vendor Management', icon: Users, href: '/admin/vendors' },
+    { id: 'candidates', label: 'Candidates', icon: Crown, href: '/admin/candidates' },
+    { id: 'analytics', label: 'Analytics', icon: BarChart3, href: '/admin/analytics' },
+    { id: 'settings', label: 'Settings', icon: SettingsIcon, href: '/admin/settings' },
+  ];
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<any>(null);
