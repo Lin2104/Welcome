@@ -74,13 +74,13 @@ fresherWelcome/
 - **Vote**: Vote for King and Queen candidates (one vote each per ticket; prevents duplicate votes; voting time-controlled by admin)
 - **Wallet**: View remaining food credit (in MMK) and transaction history
 - **Ticket Activation**: Tickets are marked active (disabled=false) upon first login
-- **Event Agenda**: Real-time agenda timeline with current event highlight, break notifications, and event resume time (NEW)
-- **YouTube Live**: Watch the event live from home (moved below wallet button) (NEW)
-- **Voting Status**: Real-time voting status (Not Open / Open / Closed) with appropriate button labels (NEW)
+- **Event Agenda**: Real-time agenda timeline with current event highlight, break notifications, and event resume time
+- **YouTube Live**: Watch the event live from home (moved below wallet button)
+- **Voting Status**: Real-time voting status (Not Open / Open / Closed) with appropriate button labels
 
 ### 2. Admin Features
 - **Separate Admin Login**: `/auth/admin-login` for admin-only access
-- **Dashboard**: Live voting analytics
+- **Dashboard**: Live analytics (5 stats: Total Tickets, Active Tickets, Voted Tickets, Candidates, Total Votes)
 - **Ticket Management**:
   - Generate tickets in bulk with configurable food credit (in MMK)
   - View ticket details (QR, credit, status, votes)
@@ -90,7 +90,7 @@ fresherWelcome/
   - Download individual tickets as images (front/back)
   - Download all tickets as PDF
   - Auto-save ticket images to local `tickets/` folder in development
-- **VIP Ticket Management**: (NEW)
+- **VIP Ticket Management**:
   - Generate VIP tickets for teachers with higher default food credit
   - Separate management UI for VIP tickets
   - Special styling for VIP tickets
@@ -98,34 +98,39 @@ fresherWelcome/
   - Add candidates with photos
   - Edit candidate details
   - Delete candidates
-- **Admin Management** (NEW):
+- **Admin Management**:
   - Create admin accounts (with email, password)
   - Edit admin details
   - Delete admin accounts
-- **Vendor Management** (NEW):
+- **Vendor Management**:
   - Create vendor accounts (with vendor_name, email, password)
   - Edit vendor details
   - Delete vendor accounts
   - View vendor's received_credit
+- **Winners Announcement**:
+  - Reveal Prince (King runner-up), Princess (Queen runner-up), King, Queen
+  - Grand reveal with countdown (10 seconds for King/Queen, 5 for Prince/Princess)
+  - Winner profiles with all details (photo, name, department, hobbies, talents, bio, votes)
+  - Massive confetti explosion for grand reveals
 - **Analytics**: Real-time vote tracking
-- **Event Agenda Management**: (NEW)
+- **Event Agenda Management**:
   - Create/Edit/Delete agenda items
-  - Set agenda status (upcoming/live/finished/paused
+  - Set agenda status (upcoming/live/finished)
   - Set start/end/resume times
   - Set event-wide break/resume time
   - Real-time auto-refresh on student view
-- **Settings Management**: (NEW)
+- **Settings Management**:
   - Set YouTube Live URL for remote viewing
   - Set voting enable time
   - Set voting close time
-  - Set event resume time (NEW)
+  - Set event resume time
 
 ### 3. Vendor Features
 - **Separate Vendor Login**: `/auth/vendor-login` for vendor-only access
 - **QR Scanner**: Scan student tickets to process payments
 - **Payment Processing**: Deduct food credit from ticket; supports multiple partial payments
 - **Transaction History**: View recent transactions (shows +MMK for received payments)
-- **Received Credit Display**: Shows total credit received by vendor (NEW)
+- **Received Credit Display**: Shows total credit received by vendor
 
 ### 4. Ticket Design
 - Beautiful front design with purple/indigo gradient and gold accents
@@ -225,3 +230,9 @@ All food credit and transactions are in **Myanmar Kyat (MMK)**.
 ✅ Removed matchmaker feature from contestants page
 ✅ Removed agenda widget from home page
 ✅ Moved YouTube Live below wallet button
+✅ Fixed active tickets count (now counts non-disabled, both student and VIP)
+✅ Added "Voted Tickets" stat (voted for both king and queen) to admin dashboard
+✅ Grand winners announcement page (Prince, Princess, King, Queen)
+✅ Winners derived from votes: Prince = King runner-up, Princess = Queen runner-up
+✅ Countdown timers: 10 seconds for King/Queen, 5 seconds for Prince/Princess
+✅ Confetti explosions for grand reveals

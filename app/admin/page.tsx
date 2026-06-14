@@ -5,15 +5,16 @@ import { useRouter } from 'next/navigation'
 import {
   Ticket,
   Users,
-  DollarSign,
   Crown,
   TrendingUp,
-  Activity
+  Activity,
+  CheckCircle
 } from 'lucide-react'
 
 interface Stats {
   totalTickets: number
   activeTickets: number
+  votedTickets: number
   totalCandidates: number
   totalVotes: number
 }
@@ -23,6 +24,7 @@ export default function AdminDashboardPage() {
   const [stats, setStats] = useState<Stats>({
     totalTickets: 0,
     activeTickets: 0,
+    votedTickets: 0,
     totalCandidates: 0,
     totalVotes: 0,
   })
@@ -67,16 +69,18 @@ export default function AdminDashboardPage() {
       const candidates = await candidatesRes.json()
       
       const totalTickets = tickets.length
-      const activeTickets = tickets.filter((t: any) => t.is_scanned).length
+      const activeTickets = tickets.filter((t: any) => !t.disabled).length
+      const votedTickets = tickets.filter((t: any) => t.voted_king && t.voted_queen).length
       const totalCandidates = candidates.length
       const totalVotes = candidates.reduce((sum: number, c: any) => sum + c.votes, 0)
 
       setStats({
-        totalTickets,
-        activeTickets,
-        totalCandidates,
-        totalVotes,
-      })
+      totalTickets,
+      activeTickets,
+      votedTickets,
+      totalCandidates,
+      totalVotes,
+    })
     } catch (err: any) {
       console.error(err)
       setError(err.message || 'Failed to load stats')
@@ -88,8 +92,9 @@ export default function AdminDashboardPage() {
   const statCards = [
     { label: 'Total Tickets', value: stats.totalTickets, icon: Ticket, color: 'from-blue-500 to-blue-700' },
     { label: 'Active Tickets', value: stats.activeTickets, icon: Users, color: 'from-green-500 to-green-700' },
+    { label: 'Voted Tickets', value: stats.votedTickets, icon: CheckCircle, color: 'from-purple-500 to-purple-700' },
     { label: 'Candidates', value: stats.totalCandidates, icon: Crown, color: 'from-yellow-500 to-yellow-700' },
-    { label: 'Total Votes', value: stats.totalVotes, icon: TrendingUp, color: 'from-purple-500 to-purple-700' },
+    { label: 'Total Votes', value: stats.totalVotes, icon: TrendingUp, color: 'from-pink-500 to-pink-700' },
   ];
 
   return (

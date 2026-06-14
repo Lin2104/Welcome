@@ -23,6 +23,7 @@ const menuItems = [
     { id: 'candidates', label: 'Candidates', icon: Crown, href: '/admin/candidates' },
     { id: 'analytics', label: 'Analytics', icon: BarChart3, href: '/admin/analytics' },
     { id: 'settings', label: 'Settings', icon: SettingsIcon, href: '/admin/settings' },
+    { id: 'winners', label: 'Winners Announcement', icon: Crown, href: '/admin/winners' },
   ];
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {

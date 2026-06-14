@@ -171,7 +171,7 @@ export default function AdminCandidatesPage() {
         </div>
 
         <h2 className="text-xl font-bold text-white mb-4 flex items-center gap-2">
-          <Crown size={20} className="text-pink-400" />
+          <Crown size={20} className="text-yellow-400" />
           Queen Candidates
         </h2>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">

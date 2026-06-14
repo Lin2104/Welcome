@@ -128,23 +128,29 @@ export async function PUT(request: NextRequest) {
     await dbConnect()
     const { searchParams } = new URL(request.url)
     const id = searchParams.get('id')
+    console.log('PUT tickets API: id:', id, typeof id, id?.length)
     if (!id || id === 'undefined' || id.trim() === '') {
+      console.log('PUT tickets API: missing ID')
       return NextResponse.json({ error: 'Ticket ID is required' }, { status: 400 })
     }
     const body = await request.json()
+    console.log('PUT tickets API: body:', body)
 
     let ticket = null
     
     // First try to find ticket by ID or partial ID
     if (mongoose.Types.ObjectId.isValid(id)) {
       ticket = await Ticket.findById(id)
+      console.log('PUT tickets API: found by ObjectId:', ticket?._id)
     }
     if (!ticket && id.length === 8) {
       const allTickets = await Ticket.find().sort({ createdAt: -1 })
       ticket = allTickets.find(t => String(t._id).endsWith(id))
+      console.log('PUT tickets API: found by partial ID:', ticket?._id)
     }
     
     if (!ticket) {
+      console.log('PUT tickets API: ticket not found')
       return NextResponse.json({ error: 'Ticket not found' }, { status: 404 })
     }
     
@@ -153,6 +159,7 @@ export async function PUT(request: NextRequest) {
       ...body,
       food_credit: body.food_credit !== undefined ? Number(body.food_credit) : ticket.food_credit
     }
+    console.log('PUT tickets API: updateData:', updateData)
     const updatedTicket = await Ticket.findByIdAndUpdate(
       ticket._id,
       { $set: updateData },
@@ -167,12 +174,13 @@ export async function PUT(request: NextRequest) {
       voted_king: Boolean(updatedTicket!.voted_king ?? false),
       voted_queen: Boolean(updatedTicket!.voted_queen ?? false),
       is_scanned: Boolean(updatedTicket!.is_scanned ?? false),
-      disabled: Boolean(updatedTicket!.disabled ?? false)
+      disabled: Boolean(updatedTicket!.disabled ?? false),
+      isVIP: Boolean(updatedTicket!.isVIP ?? false)
     }
 
     return NextResponse.json(ticketObj, { status: 200 })
   } catch (error) {
-    console.error(error)
+    console.error('PUT tickets API ERROR:', error)
     return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 })
   }
 }

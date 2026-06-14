@@ -100,11 +100,22 @@ export default function AdminTicketsPage() {
   const updateTicket = async () => {
     setSaving(true)
     try {
-      await fetch(`/api/tickets?id=${selectedTicket?._id}`, {
+      console.log('Updating ticket:', selectedTicket?._id, editForm)
+      const updateData = {
+        food_credit: editForm.food_credit,
+        is_scanned: editForm.is_scanned,
+        disabled: editForm.disabled
+      }
+      console.log('Sending update data:', updateData)
+      const res = await fetch(`/api/tickets?id=${selectedTicket?._id}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(editForm),
+        body: JSON.stringify(updateData),
       })
+      if (!res.ok) {
+        const errText = await res.text()
+        console.error('PUT failed:', res.status, errText)
+      }
       await fetchTickets()
       setIsEditModalOpen(false)
     } catch (error) {
@@ -388,6 +399,16 @@ export default function AdminTicketsPage() {
                   className="w-5 h-5 text-yellow-500 rounded"
                 />
                 <label htmlFor="scanned-status" className="text-slate-300 text-sm">Mark as Scanned</label>
+              </div>
+              <div className="flex items-center gap-2">
+                <input
+                  type="checkbox"
+                  id="disabled-status"
+                  checked={editForm.disabled}
+                  onChange={(e) => setEditForm({ ...editForm, disabled: e.target.checked })}
+                  className="w-5 h-5 text-red-500 rounded"
+                />
+                <label htmlFor="disabled-status" className="text-slate-300 text-sm">Mark as Disabled</label>
               </div>
               <div className="flex gap-4 pt-4">
                 <button
