@@ -7,22 +7,48 @@ export async function GET(request: NextRequest) {
     await dbConnect()
     const { searchParams } = new URL(request.url)
     const vendorId = searchParams.get('vendorId')
+    const ticketId = searchParams.get('ticketId')
 
     const db = mongoose.connection.db
     const query: any = {}
+    
     if (vendorId && vendorId !== 'undefined' && vendorId.trim() !== '') {
       query.vendor_id = new mongoose.Types.ObjectId(vendorId)
     }
+    
+    if (ticketId && ticketId !== 'undefined' && ticketId.trim() !== '') {
+      // Handle full or partial ticket ID
+      if (mongoose.Types.ObjectId.isValid(ticketId)) {
+        query.ticket_id = new mongoose.Types.ObjectId(ticketId)
+      } else if (ticketId.length === 8) {
+        // Find all tickets and filter those matching partial ID
+        const allTickets = await db.collection('tickets').find({}).toArray()
+        const matchingTicketIds = allTickets
+          .filter(t => String(t._id).startsWith(ticketId))
+          .map(t => t._id)
+        if (matchingTicketIds.length > 0) {
+          query.ticket_id = { $in: matchingTicketIds }
+        }
+      }
+    }
 
-    const transactions = await db.collection('transactions').find(query).sort({ createdAt: -1 }).limit(10).toArray()
+    const transactions = await db.collection('transactions').find(query).sort({ createdAt: -1 }).limit(20).toArray()
+    
+    // Get vendor names for transactions
+    const vendorIds = [...new Set(transactions.map(tx => tx.vendor_id))]
+    const vendors = await db.collection('users').find({ _id: { $in: vendorIds } }).toArray()
+    const vendorMap = new Map(vendors.map(v => [String(v._id), v.vendor_name || 'Vendor']))
+    
     // Ensure amount is a number and stringify _id
     const processedTransactions = transactions.map(tx => ({
       ...tx,
       _id: String(tx._id),
       ticket_id: String(tx.ticket_id),
       vendor_id: String(tx.vendor_id),
+      vendor_name: vendorMap.get(String(tx.vendor_id)) || 'Vendor',
       amount: Number(tx.amount ?? 0)
     }))
+    
     return NextResponse.json(processedTransactions, { status: 200 })
   } catch (error) {
     console.error(error)

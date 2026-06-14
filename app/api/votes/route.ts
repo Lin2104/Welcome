@@ -1,12 +1,39 @@
 import { NextRequest, NextResponse } from 'next/server'
 import dbConnect from '@/lib/db'
 import mongoose from 'mongoose'
+import Setting from '@/models/Setting'
 
 export async function POST(request: NextRequest) {
   try {
     await dbConnect()
     const db = mongoose.connection.db
     const { candidateId, ticketId } = await request.json()
+
+    // Check if voting is enabled
+    const votingEnableSetting = await Setting.findOne({ key: 'voting_enable_time' })
+    if (votingEnableSetting && votingEnableSetting.value) {
+      const enableTime = new Date(votingEnableSetting.value)
+      const now = new Date()
+      if (now < enableTime) {
+        return NextResponse.json(
+          { error: `Voting is not yet open. Voting will open at ${enableTime.toLocaleString()}` },
+          { status: 400 }
+        )
+      }
+    }
+
+    // Check if voting is closed
+    const votingCloseSetting = await Setting.findOne({ key: 'voting_close_time' })
+    if (votingCloseSetting && votingCloseSetting.value) {
+      const closeTime = new Date(votingCloseSetting.value)
+      const now = new Date()
+      if (now > closeTime) {
+        return NextResponse.json(
+          { error: `Voting is closed. Voting closed at ${closeTime.toLocaleString()}` },
+          { status: 400 }
+        )
+      }
+    }
 
     const candidate = await db.collection('candidates').findOne({ _id: new mongoose.Types.ObjectId(candidateId) })
     let ticket = null

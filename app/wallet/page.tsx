@@ -3,11 +3,19 @@
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import BottomNavigation from '@/components/BottomNavigation'
-import { Wallet, Crown } from 'lucide-react'
+import { Wallet, Crown, History } from 'lucide-react'
+
+interface Transaction {
+  _id: string
+  vendor_name: string
+  amount: number
+  createdAt: string
+}
 
 export default function WalletPage() {
   const router = useRouter()
   const [ticket, setTicket] = useState<any>(null)
+  const [transactions, setTransactions] = useState<Transaction[]>([])
   const [loading, setLoading] = useState(true)
   const isVIP = Boolean(ticket?.isVIP)
 
@@ -18,32 +26,38 @@ export default function WalletPage() {
       router.push('/login')
       return
     }
-    loadTicket(storedTicketId)
+    loadData(storedTicketId)
   }, [router])
 
-  const loadTicket = async (ticketId: string) => {
+  const loadData = async (ticketId: string) => {
     try {
-      const res = await fetch(`/api/tickets?id=${ticketId}`)
-      const data = await res.json()
+      const [ticketRes, transactionsRes] = await Promise.all([
+        fetch(`/api/tickets?id=${ticketId}`),
+        fetch(`/api/transactions?ticketId=${ticketId}`)
+      ])
       
-      if (!res.ok || !data || Array.isArray(data)) {
+      const ticketData = await ticketRes.json()
+      const transactionsData = await transactionsRes.json()
+      
+      if (!ticketRes.ok || !ticketData || Array.isArray(ticketData)) {
         localStorage.removeItem('ticketId')
         router.push('/login')
         return
       }
       
       // If we got a ticket and the stored ID is different (partial match), update localStorage
-      if (data._id !== ticketId) {
-        localStorage.setItem('ticketId', data._id)
+      if (ticketData._id !== ticketId) {
+        localStorage.setItem('ticketId', ticketData._id)
       }
       
       // Ensure food_credit is a number
       const processedTicket = {
-        ...data,
-        food_credit: Number(data.food_credit ?? (data.isVIP ? 10000 : 5000))
+        ...ticketData,
+        food_credit: Number(ticketData.food_credit ?? (ticketData.isVIP ? 10000 : 5000))
       }
       
       setTicket(processedTicket)
+      setTransactions(transactionsData || [])
     } catch (e) {
       console.error(e)
     } finally {
@@ -62,7 +76,7 @@ export default function WalletPage() {
   const ticketIdDisplay = ticket?._id ? ticket._id.slice(-8) : 'N/A'
 
   return (
-    <div className="pb-24">
+    <div className="pb-48">
       <div className="p-6">
         <div className="flex items-center justify-between mb-6">
           <h1 className="text-2xl font-bold text-white">
@@ -105,6 +119,36 @@ export default function WalletPage() {
             </ul>
           </div>
         )}
+
+        {/* Transaction History */}
+        <div className="mt-8">
+          <h2 className="text-xl font-bold text-white mb-4 flex items-center gap-2">
+            <History size={20} className="text-slate-400" />
+            Transaction History
+          </h2>
+          
+          {transactions.length === 0 ? (
+            <div className="bg-slate-800 rounded-xl p-8 text-center border border-slate-700">
+              <p className="text-slate-400">No transactions yet</p>
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {transactions.map((tx) => (
+                <div key={tx._id} className="bg-slate-800 rounded-xl p-4 border border-slate-700 flex items-center justify-between">
+                  <div>
+                    <p className="text-white font-medium">{tx.vendor_name}</p>
+                    <p className="text-slate-400 text-xs">
+                      {new Date(tx.createdAt).toLocaleString()}
+                    </p>
+                  </div>
+                  <p className="text-gold font-bold text-lg">
+                    -{Number(tx.amount).toLocaleString()} MMK
+                  </p>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
       </div>
       <BottomNavigation />
     </div>

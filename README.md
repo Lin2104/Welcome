@@ -71,12 +71,12 @@ fresherWelcome/
 
 ### 1. Student Features
 - **Login**: Scan ticket QR or enter ticket ID (supports full _id or 8-character partial ID)
-- **Vote**: Vote for King and Queen candidates (one vote each per ticket; prevents duplicate votes)
-- **Wallet**: View remaining food credit (in MMK)
+- **Vote**: Vote for King and Queen candidates (one vote each per ticket; prevents duplicate votes; voting time-controlled by admin)
+- **Wallet**: View remaining food credit (in MMK) and transaction history
 - **Ticket Activation**: Tickets are marked active (disabled=false) upon first login
-- **Matchmaker**: AI-powered candidate recommendation using vector search! (NEW)
-- **Event Agenda**: Real-time agenda timeline with current event highlight! (NEW)
-- **YouTube Live**: Watch the event live from home! (NEW)
+- **Event Agenda**: Real-time agenda timeline with current event highlight, break notifications, and event resume time (NEW)
+- **YouTube Live**: Watch the event live from home (moved below wallet button) (NEW)
+- **Voting Status**: Real-time voting status (Not Open / Open / Closed) with appropriate button labels (NEW)
 
 ### 2. Admin Features
 - **Separate Admin Login**: `/auth/admin-login` for admin-only access
@@ -98,7 +98,6 @@ fresherWelcome/
   - Add candidates with photos
   - Edit candidate details
   - Delete candidates
-  - Auto-generate embeddings for vector search on create/update (NEW)
 - **Admin Management** (NEW):
   - Create admin accounts (with email, password)
   - Edit admin details
@@ -111,10 +110,15 @@ fresherWelcome/
 - **Analytics**: Real-time vote tracking
 - **Event Agenda Management**: (NEW)
   - Create/Edit/Delete agenda items
-  - Set active agenda with one click
+  - Set agenda status (upcoming/live/finished/paused
+  - Set start/end/resume times
+  - Set event-wide break/resume time
   - Real-time auto-refresh on student view
 - **Settings Management**: (NEW)
   - Set YouTube Live URL for remote viewing
+  - Set voting enable time
+  - Set voting close time
+  - Set event resume time (NEW)
 
 ### 3. Vendor Features
 - **Separate Vendor Login**: `/auth/vendor-login` for vendor-only access
@@ -210,8 +214,14 @@ All food credit and transactions are in **Myanmar Kyat (MMK)**.
 ✅ Local ticket image saving (development only) to tickets/ folder
 ✅ Demo users auto-created on first login if no users exist
 ✅ VIP ticket management for teachers with special styling
-✅ AI-powered candidate matchmaker using vector search
-✅ Embedding generation for candidates using OpenAI
 ✅ Event agenda with timeline view for students
 ✅ Admin agenda management with real-time updates
 ✅ YouTube Live stream integration for remote viewing
+✅ Transaction history on student wallet page
+✅ Time-controlled voting system (set enable/close times)
+✅ Dynamic voting button labels (Voting Not Open / Vote / Voting Closed / Voted)
+✅ Agenda status colors (upcoming/live/finished) with purple for finished
+✅ Event break/resume time management with real-time notifications
+✅ Removed matchmaker feature from contestants page
+✅ Removed agenda widget from home page
+✅ Moved YouTube Live below wallet button

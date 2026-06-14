@@ -3,7 +3,6 @@
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import BottomNavigation from '@/components/BottomNavigation'
-import AgendaWidget from '@/components/AgendaWidget'
 import YouTubeLive from '@/components/YouTubeLive'
 
 export default function Home() {
@@ -57,12 +56,9 @@ export default function Home() {
   const ticketIdDisplay = ticket?._id ? ticket._id.slice(-8) : 'N/A'
 
   return (
-    <div className="pb-24">
+    <div className="pb-48">
       <div className="p-6">
-        <YouTubeLive />
-        <AgendaWidget />
-
-        <div className={`rounded-2xl p-6 mb-6 mt-6 ${
+        <div className={`rounded-2xl p-6 mb-6 ${
           isVIP 
             ? 'bg-gradient-to-br from-amber-900 via-yellow-800 to-amber-900 border-2 border-yellow-500/30' 
             : 'bg-gradient-to-br from-royal-blue to-deep-purple'
@@ -123,6 +119,10 @@ export default function Home() {
           >
             View Wallet
           </button>
+        </div>
+        
+        <div className="mt-6">
+          <YouTubeLive />
         </div>
       </div>
       <BottomNavigation />

@@ -19,17 +19,21 @@ interface CandidateCardProps {
   candidate: Candidate
   hasVoted: boolean
   onVote: (candidateId: string) => void
+  votingDisabled?: boolean
+  disabledLabel?: string
 }
 
 export default function CandidateCard({
   candidate,
   hasVoted,
   onVote,
+  votingDisabled = false,
+  disabledLabel = 'Voting Not Open',
 }: CandidateCardProps) {
   const [voting, setVoting] = useState(false)
 
   const handleVote = async () => {
-    if (hasVoted) return
+    if (hasVoted || votingDisabled) return
     setVoting(true)
     try {
       await onVote(candidate._id)
@@ -80,10 +84,12 @@ export default function CandidateCard({
 
         <button
           onClick={handleVote}
-          disabled={hasVoted || voting}
+          disabled={hasVoted || voting || votingDisabled}
           className={`w-full font-bold py-3 rounded-xl transition-colors flex items-center justify-center gap-2 ${
             hasVoted
               ? 'bg-green-700 text-white cursor-not-allowed'
+              : votingDisabled
+              ? 'bg-slate-600 text-slate-400 cursor-not-allowed'
               : 'bg-gold text-royal-blue hover:bg-yellow-300'
           }`}
         >
@@ -92,6 +98,8 @@ export default function CandidateCard({
               <CheckCircle2 size={20} />
               Voted
             </>
+          ) : votingDisabled ? (
+            disabledLabel
           ) : voting ? (
             'Voting...'
           ) : (

@@ -15,7 +15,7 @@ export default function BottomNavigation() {
   ]
 
   return (
-    <div className="fixed bottom-0 left-0 right-0 bg-slate-800 border-t border-slate-700">
+    <div className="fixed bottom-0 left-0 right-0 bg-slate-800 border-t border-slate-700 z-50">
       <div className="flex justify-around py-3">
         {navItems.map((item) => {
           const isActive = pathname === item.path
