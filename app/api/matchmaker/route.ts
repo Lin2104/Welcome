@@ -18,29 +18,40 @@ export async function POST(request: NextRequest) {
     // Generate embedding for the student's input
     const queryEmbedding = await generateEmbedding(query)
 
-    // Use MongoDB aggregation pipeline with $vectorSearch
-    const results = await Candidate.aggregate([
-      {
-        $vectorSearch: {
-          index: 'candidate_vector_index',
-          path: 'embedding',
-          queryVector: queryEmbedding,
-          numCandidates: 10,
-          limit: 3,
+    let results = []
+    try {
+      // Use MongoDB aggregation pipeline with $vectorSearch
+      results = await Candidate.aggregate([
+        {
+          $vectorSearch: {
+            index: 'candidate_vector_index',
+            path: 'embedding',
+            queryVector: queryEmbedding,
+            numCandidates: 10,
+            limit: 3,
+          }
+        },
+        {
+          $project: {
+            _id: 1,
+            name: 1,
+            photo_url: 1,
+            category: 1,
+            department: 1,
+            hobbies: 1,
+            score: { $meta: 'vectorSearchScore' }
+          }
         }
-      },
-      {
-        $project: {
-          _id: 1,
-          name: 1,
-          photo_url: 1,
-          category: 1,
-          department: 1,
-          hobbies: 1,
-          score: { $meta: 'vectorSearchScore' }
-        }
-      }
-    ])
+      ])
+    } catch (vectorError) {
+      console.warn('Vector search failed, falling back to random candidates:', vectorError)
+      // Fallback: return random candidates if vector search fails
+      const allCandidates = await Candidate.find().limit(3)
+      results = allCandidates.map((c: any) => ({
+        ...c.toObject(),
+        score: 0.5
+      }))
+    }
 
     const processedResults = results.map((result: any) => ({
       ...result,

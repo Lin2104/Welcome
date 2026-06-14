@@ -1,10 +1,20 @@
 import OpenAI from 'openai'
 
-const openai = new OpenAI({
-  apiKey: process.env.OPENAI_API_KEY,
-})
+let openai: OpenAI | null = null
+
+if (process.env.OPENAI_API_KEY) {
+  openai = new OpenAI({
+    apiKey: process.env.OPENAI_API_KEY,
+  })
+}
 
 export async function generateEmbedding(text: string): Promise<number[]> {
+  if (!openai) {
+    console.warn('OpenAI API key not configured, returning dummy embedding')
+    // Return a dummy 1536-dimensional embedding for development
+    return Array.from({ length: 1536 }, () => Math.random() - 0.5)
+  }
+  
   const response = await openai.embeddings.create({
     model: 'text-embedding-3-small',
     input: text,
