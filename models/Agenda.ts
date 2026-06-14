@@ -13,4 +13,7 @@ const AgendaSchema: Schema = new Schema(
   { timestamps: true }
 )
 
-export default mongoose.models.Agenda || mongoose.model<IAgenda>('Agenda', AgendaSchema)
+// Delete existing model if it exists to avoid schema conflicts
+delete mongoose.models.Agenda
+
+export default mongoose.model<IAgenda>('Agenda', AgendaSchema)
