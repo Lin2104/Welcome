@@ -378,7 +378,7 @@ function WinnerProfile({
           <div className="flex items-center justify-center gap-4 mb-4">
             <Crown size={48} className={getCategoryColor(category)} />
             <h2 className={`text-4xl md:text-6xl font-black uppercase tracking-widest ${getCategoryColor(category)}`} style={{ fontFamily: 'serif' }}>
-              YOUR {category.toUpperCase()} 2024!
+              YOUR {category.toUpperCase()} 2027!
             </h2>
             <Crown size={48} className={getCategoryColor(category)} />
           </div>
