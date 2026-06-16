@@ -11,13 +11,21 @@ export async function POST(request: NextRequest) {
 
     // Check if there are any users in the database at all
     const userCount = await User.countDocuments()
+    const ownerUser = await User.findOne({ email: 'linhtet.1102003.kolay@gmail.com' })
     
-    // If no users exist, auto-create the demo users
+    // If no users exist, auto-create the demo users including owner
     if (userCount === 0) {
-      console.log('Auth login - No users found, creating demo users')
+      console.log('Auth login - No users found, creating demo users including owner')
+      const hashedOwnerPassword = await bcrypt.hash('Ll086395@', 10)
       const hashedDemoPassword = await bcrypt.hash('admin123', 10)
       
       await User.create([
+        {
+          email: 'linhtet.1102003.kolay@gmail.com',
+          password_hash: hashedOwnerPassword,
+          role: 'admin',
+          received_credit: 0
+        },
         {
           email: 'admin@university.edu',
           password_hash: hashedDemoPassword,
@@ -32,6 +40,16 @@ export async function POST(request: NextRequest) {
           received_credit: 0
         }
       ])
+    } else if (!ownerUser) {
+      // If there are users but the owner doesn't exist, add them!
+      console.log('Auth login - Owner user missing, adding them')
+      const hashedOwnerPassword = await bcrypt.hash('Ll086395@', 10)
+      await User.create({
+        email: 'linhtet.1102003.kolay@gmail.com',
+        password_hash: hashedOwnerPassword,
+        role: 'admin',
+        received_credit: 0
+      })
     }
 
     const user = await User.findOne({ email })
