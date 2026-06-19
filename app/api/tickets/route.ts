@@ -10,7 +10,10 @@ export const dynamic = 'force-dynamic'
 
 export async function GET(request: NextRequest) {
   try {
+    console.log('TICKETS API: Starting request...')
     await dbConnect()
+    console.log('TICKETS API: Connected to DB')
+    
     const { searchParams } = new URL(request.url)
     const id = searchParams.get('id')
     console.log('TICKETS API: id:', id, typeof id, id?.length)
@@ -51,7 +54,6 @@ export async function GET(request: NextRequest) {
     console.log('TICKETS API: Fetching all tickets from DB')
     const tickets = await Ticket.find().sort({ createdAt: -1 })
     console.log('Tickets found in DB (count):', tickets.length)
-    console.log('Ticket IDs from DB:', tickets.map(t => String(t._id)))
     
     // Ensure correct types and stringify _id for all tickets
     const processedTickets = tickets.map(ticket => ({
@@ -68,7 +70,12 @@ export async function GET(request: NextRequest) {
     return NextResponse.json(processedTickets, { status: 200 })
   } catch (error) {
     console.error('TICKETS API: ERROR:', error)
-    return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 })
+    console.error('TICKETS API: ERROR Stack:', (error as Error).stack)
+    return NextResponse.json({ 
+      error: 'Internal Server Error', 
+      message: (error as Error).message, 
+      stack: process.env.NODE_ENV === 'development' ? (error as Error).stack : undefined 
+    }, { status: 500 })
   }
 }
 
