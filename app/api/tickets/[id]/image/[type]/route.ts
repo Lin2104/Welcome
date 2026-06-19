@@ -5,10 +5,13 @@ import Ticket from '@/models/Ticket'
 
 export async function GET(
   request: NextRequest,
-  { params }: { params: Promise<{ id: string; type: 'front' | 'back' }> }
+  { params }: { params: Promise<{ id: string; type: string }> }
 ) {
   try {
     const { id, type } = await params
+    if (type !== 'front' && type !== 'back') {
+      return NextResponse.json({ error: 'Invalid type, must be "front" or "back"' }, { status: 400 })
+    }
     await dbConnect()
     console.log('Fetching ticket with id:', id)
     const ticket = await Ticket.findById(id)
