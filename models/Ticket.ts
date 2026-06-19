@@ -9,6 +9,7 @@ export interface ITicket extends Document {
   isVIP: boolean
   frontImageUrl: string
   backImageUrl: string
+  email?: string
   createdAt: Date
   updatedAt: Date
 }
@@ -23,6 +24,7 @@ const TicketSchema: Schema = new Schema(
     isVIP: { type: Boolean, default: false }, // VIP ticket for teachers
     frontImageUrl: { type: String, default: '' },
     backImageUrl: { type: String, default: '' },
+    email: { type: String, default: '' }, // Optional: email associated with ticket
   },
   { timestamps: true }
 )

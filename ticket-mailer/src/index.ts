@@ -1,9 +1,9 @@
-import 'dotenv/config';
+import dotenv from 'dotenv';
+import path from 'path';
 import mongoose from 'mongoose';
 import nodemailer from 'nodemailer';
 
 import fs from 'fs';
-import path from 'path';
 import { google } from 'googleapis';
 
 // Import models from main project
@@ -12,6 +12,11 @@ import dbConnect from '../../lib/db';
 
 // Import ticket generation
 import { generateTicketImage } from '../../lib/ticket-images';
+
+// Load environment variables from .env.local in root
+dotenv.config({
+  path: path.join(__dirname, '../../.env.local')
+});
 
 // Email configuration
 const transporter = nodemailer.createTransport({
