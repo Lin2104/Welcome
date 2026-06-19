@@ -1,12 +1,14 @@
 import path from 'path'
 import fs from 'fs/promises'
 import { config } from 'dotenv'
-import cloudinary from '../lib/cloudinary'
 
-// Load environment variables from .env.local
+// Load environment variables FIRST
 config({ path: path.join(process.cwd(), '.env.local') })
 
 async function uploadBaseImages() {
+  // Import cloudinary AFTER dotenv is loaded!
+  const cloudinary = (await import('../lib/cloudinary')).default
+  
   const assetsPath = path.join(process.cwd(), 'assets')
   const files = [
     'front.png',
