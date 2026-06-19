@@ -7,8 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "mailer": "ts-node ticket-mailer/src/index.ts",
-    "upload-base-tickets": "ts-node scripts/upload-base-tickets.ts"
+    "mailer": "tsx ticket-mailer/src/index.ts",
+    "upload-base-tickets": "tsx scripts/upload-base-tickets.ts"
   },
   "dependencies": {
     "@yudiel/react-qr-scanner": "^2.0.8",
@@ -48,6 +48,7 @@
     "postcss": "^8",
     "tailwindcss": "^3.4.1",
     "ts-node": "^10.9.2",
+    "tsx": "^4.22.4",
     "typescript": "^5"
   }
 }
