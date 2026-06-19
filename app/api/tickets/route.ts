@@ -2,7 +2,6 @@ import { NextRequest, NextResponse } from 'next/server'
 import dbConnect from '@/lib/db'
 import mongoose from 'mongoose'
 import Ticket from '@/models/Ticket'
-import { generateTicketImage } from '@/lib/ticket-images'
 
 // Disable caching for this route
 export const revalidate = 0
@@ -104,6 +103,7 @@ export async function POST(request: NextRequest) {
 
     // Generate and save front ticket images (only in development)
     if (process.env.NODE_ENV === 'development') {
+      const { generateTicketImage } = await import('@/lib/ticket-images')
       console.log('Generating and saving ticket images...')
       for (const ticket of newTickets) {
         await generateTicketImage(String(ticket._id), 'front', ticket.isVIP)

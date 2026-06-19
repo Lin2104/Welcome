@@ -1,0 +1,12 @@
+{
+  "functions": {
+    "app/api/tickets/[id]/image/[type]/route.ts": {
+      "includeFiles": "node_modules/sharp/**"
+    }
+  },
+  "build": {
+    "env": {
+      "SHARP_IGNORE_GLOBAL_LIBVIPS": "1"
+    }
+  }
+}
