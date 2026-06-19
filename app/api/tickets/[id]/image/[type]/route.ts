@@ -1,5 +1,4 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { generateTicketImage } from '@/lib/ticket-images'
 import dbConnect from '@/lib/db'
 import Ticket from '@/models/Ticket'
 
@@ -20,6 +19,7 @@ export async function GET(
       return NextResponse.json({ error: 'Ticket not found' }, { status: 404 })
     }
     console.log('Ticket found! Generating image...')
+    const { generateTicketImage } = await import('@/lib/ticket-images')
     const buffer = await generateTicketImage(id, type, ticket.isVIP)
     console.log('Image generated!')
     return new NextResponse(buffer as unknown as BodyInit, {
