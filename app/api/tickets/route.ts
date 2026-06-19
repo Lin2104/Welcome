@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import dbConnect from '@/lib/db'
 import mongoose from 'mongoose'
 import Ticket from '@/models/Ticket'
+import { generateCloudinaryTicketUrl } from '@/lib/cloudinary-ticket'
 
 // Disable caching for this route
 export const revalidate = 0
@@ -45,7 +46,9 @@ export async function GET(request: NextRequest) {
         voted_queen: Boolean(ticket.voted_queen ?? false),
         is_scanned: Boolean(ticket.is_scanned ?? false),
         disabled: Boolean(ticket.disabled ?? false),
-        isVIP: Boolean(ticket.isVIP ?? false)
+        isVIP: Boolean(ticket.isVIP ?? false),
+        frontImageUrl: ticket.frontImageUrl,
+        backImageUrl: ticket.backImageUrl
       }
       return NextResponse.json(ticketObj, { status: 200 })
     }
@@ -63,7 +66,9 @@ export async function GET(request: NextRequest) {
       voted_queen: Boolean(ticket.voted_queen ?? false),
       is_scanned: Boolean(ticket.is_scanned ?? false),
       disabled: Boolean(ticket.disabled ?? false),
-      isVIP: Boolean(ticket.isVIP ?? false)
+      isVIP: Boolean(ticket.isVIP ?? false),
+      frontImageUrl: ticket.frontImageUrl,
+      backImageUrl: ticket.backImageUrl
     }))
     console.log('Processed tickets to return:', processedTickets.map(t => t._id))
     return NextResponse.json(processedTickets, { status: 200 })
@@ -93,23 +98,25 @@ export async function POST(request: NextRequest) {
         voted_queen: false,
         is_scanned: false,
         disabled: true,
-        isVIP: Boolean(isVIP || false)
+        isVIP: Boolean(isVIP || false),
+        frontImageUrl: '',
+        backImageUrl: ''
       })
       const savedTicket = await ticket.save()
+      
+      // Generate Cloudinary URLs
+      const frontUrl = await generateCloudinaryTicketUrl(String(savedTicket._id), 'front', savedTicket.isVIP)
+      const backUrl = await generateCloudinaryTicketUrl(String(savedTicket._id), 'back', savedTicket.isVIP)
+      
+      // Update ticket with URLs
+      savedTicket.frontImageUrl = frontUrl
+      savedTicket.backImageUrl = backUrl
+      await savedTicket.save()
+      
       newTickets.push(savedTicket)
     }
 
     console.log('Created tickets with IDs:', newTickets.map(t => String(t._id)))
-
-    // Generate and save front ticket images (only in development)
-    if (process.env.NODE_ENV === 'development') {
-      const { generateTicketImage } = await import('@/lib/ticket-images')
-      console.log('Generating and saving ticket images...')
-      for (const ticket of newTickets) {
-        await generateTicketImage(String(ticket._id), 'front', ticket.isVIP)
-      }
-      console.log('Ticket images saved!')
-    }
 
     // Process tickets to ensure correct types and stringify _id
     const processedTickets = newTickets.map(ticket => ({
@@ -120,7 +127,9 @@ export async function POST(request: NextRequest) {
       voted_queen: Boolean(ticket.voted_queen ?? false),
       is_scanned: Boolean(ticket.is_scanned ?? false),
       disabled: Boolean(ticket.disabled ?? false),
-      isVIP: Boolean(ticket.isVIP ?? false)
+      isVIP: Boolean(ticket.isVIP ?? false),
+      frontImageUrl: ticket.frontImageUrl,
+      backImageUrl: ticket.backImageUrl
     }))
 
     return NextResponse.json(processedTickets, { status: 201 })

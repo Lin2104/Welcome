@@ -7,6 +7,8 @@ export interface ITicket extends Document {
   is_scanned: boolean
   disabled: boolean
   isVIP: boolean
+  frontImageUrl: string
+  backImageUrl: string
   createdAt: Date
   updatedAt: Date
 }
@@ -19,6 +21,8 @@ const TicketSchema: Schema = new Schema(
     is_scanned: { type: Boolean, default: false },
     disabled: { type: Boolean, default: true }, // New tickets are inactive by default
     isVIP: { type: Boolean, default: false }, // VIP ticket for teachers
+    frontImageUrl: { type: String, default: '' },
+    backImageUrl: { type: String, default: '' },
   },
   { timestamps: true }
 )

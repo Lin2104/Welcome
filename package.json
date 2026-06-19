@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "mailer": "ts-node ticket-mailer/src/index.ts"
+    "mailer": "ts-node ticket-mailer/src/index.ts",
+    "upload-base-tickets": "ts-node scripts/upload-base-tickets.ts"
   },
   "dependencies": {
     "@yudiel/react-qr-scanner": "^2.0.8",
