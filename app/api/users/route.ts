@@ -12,6 +12,9 @@ export async function GET(request: NextRequest) {
     console.log('Users API GET - id:', id, 'role:', role)
 
     const db = mongoose.connection.db
+    if (!db) {
+      throw new Error('Database connection not established')
+    }
     const query: any = {}
     if (role) query.role = role
 
@@ -48,6 +51,9 @@ export async function POST(request: NextRequest) {
     await dbConnect()
     const { email, password, role, vendor_name } = await request.json()
     const db = mongoose.connection.db
+    if (!db) {
+      throw new Error('Database connection not established')
+    }
 
     const existingUser = await db.collection('users').findOne({ email })
     if (existingUser) {
@@ -83,8 +89,14 @@ export async function PUT(request: NextRequest) {
     await dbConnect()
     const { searchParams } = new URL(request.url)
     const id = searchParams.get('id')
+    if (!id || id === 'undefined' || id.trim() === '') {
+      return NextResponse.json({ error: 'User ID is required' }, { status: 400 })
+    }
     const body = await request.json()
     const db = mongoose.connection.db
+    if (!db) {
+      throw new Error('Database connection not established')
+    }
 
     const updateData: any = {
       ...body,
@@ -123,7 +135,13 @@ export async function DELETE(request: NextRequest) {
     await dbConnect()
     const { searchParams } = new URL(request.url)
     const id = searchParams.get('id')
+    if (!id || id === 'undefined' || id.trim() === '') {
+      return NextResponse.json({ error: 'User ID is required' }, { status: 400 })
+    }
     const db = mongoose.connection.db
+    if (!db) {
+      throw new Error('Database connection not established')
+    }
 
     const deleteResult = await db.collection('users').deleteOne({ _id: new mongoose.Types.ObjectId(id) })
     if (deleteResult.deletedCount === 0) {

@@ -7,7 +7,13 @@ export async function POST(request: NextRequest) {
   try {
     await dbConnect()
     const db = mongoose.connection.db
+    if (!db) {
+      throw new Error('Database connection not established')
+    }
     const { candidateId, ticketId } = await request.json()
+    if (!candidateId || !ticketId) {
+      return NextResponse.json({ error: 'Candidate ID and Ticket ID are required' }, { status: 400 })
+    }
 
     // Check if voting is enabled
     const votingEnableSetting = await Setting.findOne({ key: 'voting_enable_time' })

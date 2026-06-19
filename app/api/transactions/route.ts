@@ -10,6 +10,9 @@ export async function GET(request: NextRequest) {
     const ticketId = searchParams.get('ticketId')
 
     const db = mongoose.connection.db
+    if (!db) {
+      throw new Error('Database connection not established')
+    }
     const query: any = {}
     
     if (vendorId && vendorId !== 'undefined' && vendorId.trim() !== '') {
@@ -64,6 +67,9 @@ export async function POST(request: NextRequest) {
     console.log('Transactions API POST - received:', { ticketId, vendorId, amount, numericAmount })
 
     const db = mongoose.connection.db
+    if (!db) {
+      throw new Error('Database connection not established')
+    }
 
     // Fetch ticket (handle partial IDs)
     let ticket = null
