@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
 import dbConnect from '@/lib/db'
 import Ticket from '@/models/Ticket'
+import path from 'path'
+import fs from 'fs/promises'
 
 export async function GET(
   request: NextRequest,
@@ -18,10 +20,16 @@ export async function GET(
       console.log('Ticket not found!')
       return NextResponse.json({ error: 'Ticket not found' }, { status: 404 })
     }
-    console.log('Ticket found! Generating image...')
-    const { generateTicketImage } = await import('@/lib/ticket-images')
-    const buffer = await generateTicketImage(id, type, ticket.isVIP)
-    console.log('Image generated!')
+
+    // For now, let's just serve the static template image
+    // In production, we can use a service like Cloudinary to generate images
+    const imagePath = path.join(
+      process.cwd(), 
+      'assets', 
+      ticket.isVIP ? (type === 'front' ? 'Vip_front.png' : 'Vip_back.png') : (type === 'front' ? 'front.png' : 'back.png')
+    )
+    const buffer = await fs.readFile(imagePath)
+    
     return new NextResponse(buffer as unknown as BodyInit, {
       headers: {
         'Content-Type': 'image/png',
