@@ -1,5 +1,28 @@
 import QRCode from 'qrcode'
 import cloudinary from './cloudinary'
+import { Readable } from 'stream'
+
+export async function uploadImageBufferToCloudinary(
+  buffer: Buffer,
+  ticketId: string,
+  type: 'front' | 'back',
+  isVIP: boolean = false
+): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const uploadStream = cloudinary.uploader.upload_stream(
+      {
+        folder: 'fresher-welcome-ticket-qr',
+        public_id: `${isVIP ? 'vip-' : ''}${ticketId}-${type}`,
+        resource_type: 'image'
+      },
+      (error, result) => {
+        if (error) reject(error)
+        else resolve(result!.secure_url)
+      }
+    )
+    Readable.from(buffer).pipe(uploadStream)
+  })
+}
 
 export async function generateCloudinaryTicketUrl(
   ticketId: string,

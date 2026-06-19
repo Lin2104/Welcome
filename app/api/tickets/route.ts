@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import dbConnect from '@/lib/db'
 import mongoose from 'mongoose'
 import Ticket from '@/models/Ticket'
-import { generateCloudinaryTicketUrl } from '@/lib/cloudinary-ticket'
+import { generateCloudinaryTicketUrl, uploadImageBufferToCloudinary } from '@/lib/cloudinary-ticket'
 
 // Disable caching for this route
 export const revalidate = 0
@@ -104,9 +104,22 @@ export async function POST(request: NextRequest) {
       })
       const savedTicket = await ticket.save()
       
-      // Generate Cloudinary URLs
-      const frontUrl = await generateCloudinaryTicketUrl(String(savedTicket._id), 'front', savedTicket.isVIP)
-      const backUrl = await generateCloudinaryTicketUrl(String(savedTicket._id), 'back', savedTicket.isVIP)
+      let frontUrl: string
+      let backUrl: string
+
+      if (process.env.NODE_ENV === 'development') {
+        // Development: Use local sharp generation + save to tickets folder + upload to Cloudinary
+        // Dynamic import to avoid sharp issues on Vercel
+        const { generateTicketImage } = await import('@/lib/ticket-images')
+        const frontBuffer = await generateTicketImage(String(savedTicket._id), 'front', savedTicket.isVIP, true)
+        const backBuffer = await generateTicketImage(String(savedTicket._id), 'back', savedTicket.isVIP, true)
+        frontUrl = await uploadImageBufferToCloudinary(frontBuffer, String(savedTicket._id), 'front', savedTicket.isVIP)
+        backUrl = await uploadImageBufferToCloudinary(backBuffer, String(savedTicket._id), 'back', savedTicket.isVIP)
+      } else {
+        // Production: Use Cloudinary transformations only (no sharp)
+        frontUrl = await generateCloudinaryTicketUrl(String(savedTicket._id), 'front', savedTicket.isVIP)
+        backUrl = await generateCloudinaryTicketUrl(String(savedTicket._id), 'back', savedTicket.isVIP)
+      }
       
       // Update ticket with URLs
       savedTicket.frontImageUrl = frontUrl
