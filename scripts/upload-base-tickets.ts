@@ -1,6 +1,10 @@
 import path from 'path'
 import fs from 'fs/promises'
+import { config } from 'dotenv'
 import cloudinary from '../lib/cloudinary'
+
+// Load environment variables from .env.local
+config({ path: path.join(process.cwd(), '.env.local') })
 
 async function uploadBaseImages() {
   const assetsPath = path.join(process.cwd(), 'assets')
