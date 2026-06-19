@@ -9,16 +9,16 @@ export async function generateCloudinaryTicketUrl(
   // Generate QR code as data URL
   const qrDataUrl = await QRCode.toDataURL(ticketId, { width: 300, margin: 1 })
   
-  // Upload QR code to Cloudinary
+  // Upload QR code to Cloudinary in fresher-welcome-ticket-qr folder
   const qrUpload = await cloudinary.uploader.upload(qrDataUrl, {
-    folder: 'fresher-welcome-qrs',
+    folder: 'fresher-welcome-ticket-qr',
     public_id: `qr-${ticketId}`,
   })
 
-  // Select base template (using folder path)
+  // Select base template from ticket-template folder
   const baseImage = isVIP
-    ? (type === 'front' ? 'fresher-welcome-templates/Vip_front' : 'fresher-welcome-templates/Vip_back')
-    : (type === 'front' ? 'fresher-welcome-templates/front' : 'fresher-welcome-templates/back')
+    ? (type === 'front' ? 'ticket-template/Vip_front' : 'ticket-template/Vip_back')
+    : (type === 'front' ? 'ticket-template/front' : 'ticket-template/back')
 
   // Cloudinary transformation to overlay QR code
   // VIP: left=240, top=368, width=224, height=221

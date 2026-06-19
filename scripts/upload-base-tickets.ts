@@ -18,7 +18,7 @@ async function uploadBaseImages() {
     console.log(`Uploading ${file}...`)
     const result = await cloudinary.uploader.upload(filePath, {
       public_id: publicId,
-      folder: 'fresher-welcome-templates'
+      folder: 'ticket-template'
     })
     
     console.log(`Uploaded ${file}: ${result.secure_url}`)
